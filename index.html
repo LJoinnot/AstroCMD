@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPER CMD BROS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pixel-font: 'Press Start 2P', monospace;
+            --term-font: 'Fira Code', 'Consolas', 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: #0b0d17;
+            background-image:
+                radial-gradient(white, rgba(255,255,255,.15) 1.5px, transparent 3px),
+                radial-gradient(rgba(255,215,0,.35), rgba(255,215,0,.05) 1px, transparent 2px),
+                linear-gradient(180deg, #0b0d17 0%, #151932 70%, #24182a 100%);
+            background-size: 110px 110px, 75px 75px, 100% 100%;
+            background-position: 0 0, 30px 40px, 0 0;
+            font-family: var(--term-font);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Subtle CRT scanlines */
+        .crt-overlay {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.16) 50%
+            );
+            background-size: 100% 4px;
+            z-index: 40;
+        }
+
+        .font-pixel {
+            font-family: var(--pixel-font);
+        }
+
+        .font-term {
+            font-family: var(--term-font);
+        }
+
+        /* Retro pixel border & shadows */
+        .pixel-box {
+            border: 4px solid #334155;
+            box-shadow: 0 0 0 4px #0f172a, 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        .pixel-btn {
+            font-family: var(--pixel-font);
+            font-size: 0.72rem;
+            border: 3px solid #000;
+            box-shadow: inset -3px -3px 0 rgba(0,0,0,0.35), inset 3px 3px 0 rgba(255,255,255,0.25), 0 4px 0 #000;
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+
+        .pixel-btn:active {
+            transform: translateY(3px);
+            box-shadow: inset -2px -2px 0 rgba(0,0,0,0.35), inset 2px 2px 0 rgba(255,255,255,0.25), 0 1px 0 #000;
+        }
+
+        /* Terminal scrollbar */
+        #terminal-output::-webkit-scrollbar {
+            width: 10px;
+        }
+        #terminal-output::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        #terminal-output::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        #terminal-output::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Shake animation on damage */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Explosion flash */
+        @keyframes flashBoom {
+            0% { background-color: rgba(255, 255, 255, 0.9); }
+            40% { background-color: rgba(255, 100, 0, 0.6); }
+            100% { background-color: transparent; }
+        }
+        .animate-boom {
+            animation: flashBoom 0.7s ease-out;
+        }
+
+        /* Retro dialogue box inside terminal */
+        .dialogue-box {
+            border: 2px solid #facc15;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin: 8px 0;
+        }
+
+        /* Diploma gold frame */
+        .diploma-frame {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 50%, #1e1b4b 100%);
+            border: 6px solid #facc15;
+            box-shadow: 0 0 0 4px #b45309, 0 0 40px rgba(250, 204, 21, 0.35);
+        }
+
+        /* Print styles for Diploma */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .crt-overlay, #auth-screen, #game-screen, .no-print {
+                display: none !important;
+            }
+            #diploma-modal {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            .diploma-frame {
+                background: #fffbeb !important;
+                color: #111827 !important;
+                border: 6px solid #d97706 !important;
+                box-shadow: none !important;
+                max-width: 100% !important;
+            }
+            .diploma-frame * {
+                color: #111827 !important;
+                border-color: #d97706 !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-2 sm:p-4">
+    <div class="crt-overlay"></div>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: AUTHENTICATION & TITLE SCREEN                             -->
+    <!-- =================================================================== -->
+    <main id="auth-screen" class="w-full max-w-2xl z-10 my-4">
+        <div class="pixel-box bg-slate-950/95 rounded-xl overflow-hidden">
+            <!-- Top Retro Arcade Bar -->
+            <div class="bg-gradient-to-r from-red-700 via-red-600 to-red-700 px-4 py-3 flex items-center justify-between border-b-4 border-black">
+                <span class="font-pixel text-[10px] sm:text-xs text-yellow-300 tracking-wider">SUPER CMD BROS</span>
+                <button id="auth-mute-btn" onclick="toggleMute()" class="px-2.5 py-1 bg-black/40 hover:bg-black/60 rounded text-xs text-white border border-white/20 cursor-pointer">
+                    🔊 Son : ON
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-8 flex flex-col items-center">
+                <!-- Mario Pixel Art -->
+                <div id="title-mario-art" class="mb-4 drop-shadow-[0_6px_0_rgba(0,0,0,0.6)]"></div>
+
+                <h1 class="font-pixel text-center text-base sm:text-xl text-yellow-400 leading-relaxed mb-1 drop-shadow-[0_3px_0_#991b1b]">
+                    SUPER CMD BROS
+                </h1>
+                <p class="font-pixel text-center text-[10px] sm:text-xs text-cyan-300 mb-6">
+                    ESCAPE GAME — INVITE DE COMMANDES
+                </p>
+
+                <!-- Mode Tabs -->
+                <div class="grid grid-cols-2 gap-3 w-full max-w-md mb-5">
+                    <button id="tab-new" onclick="switchAuthTab('new')" class="pixel-btn py-3 px-2 rounded-lg bg-emerald-600 text-white cursor-pointer">
+                        NOUVELLE PARTIE
+                    </button>
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="pixel-btn py-3 px-2 rounded-lg bg-slate-700 text-slate-300 cursor-pointer">
+                        CONTINUER
+                    </button>
+                </div>
+
+                <!-- Warning Box (visible on New Game) -->
+                <div id="new-game-warning" class="w-full max-w-md mb-4 p-3.5 rounded-lg bg-amber-950/80 border-2 border-amber-400 text-amber-200 text-xs sm:text-sm leading-relaxed">
+                    <div class="font-bold text-amber-300 mb-1">⚠️ IMPORTANT : NOTE BIEN TON MOT DE PASSE !</div>
+                    Écris ton mot de passe sur ton cahier ou ton agenda. Il sera <strong>obligatoire</strong> pour reprendre ta partie au prochain cours (aucune récupération possible).
+                </div>
+
+                <!-- Login Info Box (visible on Continue) -->
+                <div id="login-info-box" class="hidden w-full max-w-md mb-4 p-3.5 rounded-lg bg-cyan-950/70 border-2 border-cyan-500 text-cyan-200 text-xs sm:text-sm leading-relaxed">
+                    Entre exactement le <strong>même Prénom, Nom et Mot de passe</strong> que lors de ta première séance pour recharger ta progression.
+                </div>
+
+                <!-- Auth Form -->
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="w-full max-w-md space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1 font-semibold">Prénom</label>
+                            <input id="inp-prenom" type="text" required autocomplete="off" placeholder="Ex: Lucas"
+                                class="w-full px-3 py-2.5 rounded-lg bg-slate-900 border-2 border-slate-700 focus:border-cyan-400 focus:outline-none text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1 font-semibold">Nom</label>
+                            <input id="inp-nom" type="text" required autocomplete="off" placeholder="Ex: Martin"
+                                class="w-full px-3 py-2.5 rounded-lg bg-slate-900 border-2 border-slate-700 focus:border-cyan-400 focus:outline-none text-white text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1 font-semibold">Mot de passe</label>
+                        <input id="inp-pass" type="password" required autocomplete="off" placeholder="Choisis ou entre ton mot de passe"
+                            class="w-full px-3 py-2.5 rounded-lg bg-slate-900 border-2 border-slate-700 focus:border-cyan-400 focus:outline-none text-white text-sm">
+                    </div>
+
+                    <!-- Error / Status Message -->
+                    <div id="auth-error" class="hidden p-2.5 rounded-lg bg-red-950/90 border border-red-500 text-red-300 text-xs font-semibold"></div>
+                    <div id="auth-success" class="hidden p-2.5 rounded-lg bg-emerald-950/90 border border-emerald-500 text-emerald-300 text-xs font-semibold"></div>
+
+                    <button id="auth-submit-btn" type="submit" class="pixel-btn w-full py-3.5 mt-2 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-slate-950 cursor-pointer">
+                        ▶ CRÉER MA SAUVEGARDE ET JOUER
+                    </button>
+                </form>
+
+                <!-- Discreet Import Save Option (for changing computers) -->
+                <div id="import-box" class="hidden mt-5 pt-4 border-t border-slate-800 w-full max-w-md flex items-center justify-between text-xs text-slate-400">
+                    <span>Tu as changé d'ordinateur ?</span>
+                    <label class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-600 cursor-pointer transition">
+                        📂 Importer (.json)
+                        <input id="import-file-input" type="file" accept=".json" class="hidden" onchange="importSaveFile(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: RETRO WINDOWS CMD TERMINAL                                -->
+    <!-- =================================================================== -->
+    <section id="game-screen" class="hidden w-full max-w-5xl z-10 flex flex-col h-[92vh] max-h-[860px]">
+        <div id="terminal-window" class="pixel-box bg-[#0c0c0c] rounded-xl flex flex-col flex-1 overflow-hidden">
+            <!-- Authentic Windows CMD Title Bar -->
+            <div class="bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-700 select-none">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-6 h-5 bg-black border border-slate-500 text-emerald-400 text-[10px] font-bold rounded-sm">C:\</span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-200 truncate">Invite de commandes — SUPER CMD BROS</span>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button onclick="manualSave()" title="Sauvegarder ta partie maintenant"
+                        class="px-2 py-1 rounded bg-emerald-800/80 hover:bg-emerald-700 text-[11px] text-white border border-emerald-600 cursor-pointer">
+                        💾 Sauvegarder
+                    </button>
+                    <button onclick="exportSaveFile()" title="Télécharger ta sauvegarde pour changer de PC"
+                        class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] text-cyan-300 border border-slate-600 cursor-pointer">
+                        ⬇ Exporter
+                    </button>
+                    <label title="Importer une sauvegarde (.json)"
+                        class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] text-amber-300 border border-slate-600 cursor-pointer">
+                        📂 Importer
+                        <input type="file" accept=".json" class="hidden" onchange="importSaveFile(event)">
+                    </label>
+                    <button id="game-mute-btn" onclick="toggleMute()" title="Activer / Couper le son"
+                        class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] text-slate-200 border border-slate-600 cursor-pointer">
+                        🔊 ON
+                    </button>
+                    <button onclick="logoutToTitle()" title="Sauvegarder et quitter"
+                        class="px-2 py-1 rounded bg-red-800/80 hover:bg-red-700 text-[11px] text-white border border-red-600 cursor-pointer">
+                        ✖ Quitter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top HUD Bar inside Terminal -->
+            <div class="bg-slate-950 border-b border-slate-800 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span class="text-white font-bold">👤 <span id="hud-name">Joueur</span></span>
+                    <span class="text-yellow-400 font-bold">★ <span id="hud-score">0</span> pts</span>
+                    <span id="hud-hearts" class="text-red-500 tracking-widest font-bold" title="Vies restantes">♥♥♥</span>
+                    <span class="text-emerald-400 font-semibold">🔑 Objets : <span id="hud-items">0/2</span></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-slate-400">Quête :</span>
+                        <span id="hud-progress" class="font-bold text-orange-400">[------]</span>
+                    </div>
+                    <span class="hidden md:inline text-slate-500">|</span>
+                    <span class="hidden md:inline text-cyan-400">Tape <code class="bg-slate-800 px-1 rounded">help</code> / <code class="bg-slate-800 px-1 rounded">mission</code> / <code class="bg-slate-800 px-1 rounded">tree</code></span>
+                </div>
+            </div>
+
+            <!-- Visual Scene Banner (Pixel Art + Location Title) -->
+            <div id="scene-banner" class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-slate-800 px-4 py-3 flex items-center gap-4">
+                <div id="scene-sprite" class="shrink-0 flex items-center justify-center bg-black/50 p-2 rounded-lg border border-slate-800"></div>
+                <div class="min-w-0 flex-1">
+                    <div id="scene-title" class="font-pixel text-xs sm:text-sm text-yellow-400 mb-1.5 truncate">HUB CENTRAL</div>
+                    <div id="scene-subtitle" class="text-xs sm:text-sm text-slate-300 leading-snug">Tape 'dir' pour observer les environs.</div>
+                </div>
+            </div>
+
+            <!-- Terminal Output Log -->
+            <div id="terminal-output" onclick="focusCmdInput()" class="flex-1 overflow-y-auto p-3 sm:p-4 text-xs sm:text-sm leading-relaxed space-y-1 bg-[#0a0a0a] cursor-text">
+            </div>
+
+            <!-- Command Prompt Input Bar -->
+            <div class="bg-[#0f0f0f] border-t border-slate-800 px-3 sm:px-4 py-2.5 flex items-center gap-2">
+                <span id="cmd-prompt-label" class="text-emerald-400 font-bold text-xs sm:text-sm shrink-0">C:\Royaume_Champi&gt;</span>
+                <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" autofocus
+                    placeholder="Tape une commande CMD (ex: dir, help, mission)..."
+                    class="flex-1 bg-transparent text-white font-term text-xs sm:text-sm focus:outline-none placeholder-slate-600">
+                <button onclick="submitCommand()" class="sm:hidden px-3 py-1.5 rounded bg-emerald-700 text-white text-xs font-bold">
+                    Entrée
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 3: VICTORY DIPLOMA MODAL (100% FINISHED)                     -->
+    <!-- =================================================================== -->
+    <div id="diploma-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="diploma-frame w-full max-w-2xl rounded-2xl p-6 sm:p-8 text-center relative my-auto">
+            <div class="flex justify-center items-center gap-6 mb-4">
+                <div id="diploma-star-art"></div>
+                <div id="diploma-peach-art"></div>
+            </div>
+
+            <div class="font-pixel text-[10px] sm:text-xs text-amber-300 tracking-widest mb-2">
+                ★ ROYAUME CHAMPI — CERTIFICAT OFFICIEL ★
+            </div>
+            <h2 class="font-pixel text-base sm:text-2xl text-yellow-400 mb-4 leading-relaxed">
+                DIPLÔME DE MAÎTRE CMD
+            </h2>
+
+            <p class="text-slate-300 text-sm mb-2">Décerné avec les félicitations de la Princesse Peach à :</p>
+            <div id="dip-fullname" class="font-pixel text-lg sm:text-2xl text-white bg-slate-900/80 border-2 border-yellow-500/60 rounded-xl py-3 px-4 mb-5 inline-block">
+                PRÉNOM NOM
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 mb-5 max-w-lg mx-auto">
+                Pour avoir brillamment traversé les 6 secteurs du Royaume, déjoué les pièges de Bowser.exe et maîtrisé les commandes fondamentales de l'Invite de Commandes Windows !
+            </p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-5 text-xs sm:text-sm">
+                <div class="bg-slate-900/80 border border-slate-700 rounded-lg p-2.5">
+                    <div class="text-slate-400 text-[11px]">Score Final</div>
+                    <div id="dip-score" class="text-yellow-400 font-bold text-base">2000 pts</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-700 rounded-lg p-2.5">
+                    <div class="text-slate-400 text-[11px]">Commandes</div>
+                    <div id="dip-moves" class="text-cyan-400 font-bold text-base">0</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-700 rounded-lg p-2.5">
+                    <div class="text-slate-400 text-[11px]">Date</div>
+                    <div id="dip-date" class="text-emerald-400 font-bold text-base">--/--/----</div>
+                </div>
+            </div>
+
+            <!-- Badges -->
+            <div class="mb-5">
+                <div class="text-xs text-slate-400 mb-2 font-semibold">Badges CMD débloqués :</div>
+                <div id="dip-badges" class="flex flex-wrap justify-center gap-1.5"></div>
+            </div>
+
+            <!-- Teacher Verification Code -->
+            <div class="bg-black/60 border-2 border-dashed border-cyan-500/70 rounded-lg p-3 mb-6">
+                <div class="text-[11px] text-cyan-300 uppercase tracking-wider mb-1">Code de vérification pour ton professeur</div>
+                <div id="dip-cert-code" class="font-term font-bold text-sm sm:text-base text-white tracking-widest select-all">
+                    CERT-XXXX-0000
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="no-print flex flex-wrap justify-center gap-3">
+                <button onclick="window.print()" class="pixel-btn px-4 py-3 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-slate-950 cursor-pointer">
+                    🖨️ IMPRIMER / PDF
+                </button>
+                <button onclick="closeDiploma()" class="pixel-btn px-4 py-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-white cursor-pointer">
+                    ↩ RETOUR AU TERMINAL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- JAVASCRIPT ENGINE                                                   -->
+    <!-- =================================================================== -->
+    <script>
+        /* =====================================================================
+         * 1. ANTI-CHEAT / OBFUSCATION LAYER (Shift +1 decoder)
+         *    Prevents plain-text Ctrl+F of secret codes & puzzle answers in F12
+         * ===================================================================== */
+        function _d(s) {
+            let r = "";
+            for (let i = 0; i < s.length; i++) {
+                r += String.fromCharCode(s.charCodeAt(i) - 1);
+            }
+            return r;
+        }
+
+        // Obfuscated secrets (decoded only at runtime)
+        const _S = {
+            KEY_FILE:    "Dmf`Spvhf/tzt",         // Cle_Rouge.sys
+            STAR_FILE:   "Fupjmf`Jowjodjcmf/tzt", // Etoile_Invincible.sys
+            BRIDGE_DIR:  "Qpou",                  // Pont
+            SOLAR_FILE:  "Qjmf`TpmBjsf/tzt".replace("B", "b"), // Pile_Solaire.sys
+            GEN_DIR:     "Hfofsbufvs",            // Generateur
+            FIND_WORD:   "DPEF",                  // CODE
+            SECRET_CODE: "85:3.MVJHJ",            // 7492-LUIGI
+            BADGE_TXT:   "Cbehf/uyu",             // Badge.txt
+            BADGE_WORD:  "NBSJP",                 // MARIO
+            DOOR_LOCK:   "Qpsuf`DibuFBv/mpdl".replace("FB", "fb"), // Porte_Chateau.lock
+            DOOR_OPEN:   "Qpsuf`DibuFBv/pqfo".replace("FB", "fb"), // Porte_Chateau.open
+            SHIELD_FILE: "Cpvdnjfs`Cpxtfs/tzt".replace("nj", "mj"), // Bouclier_Bowser.sys
+            BOSS_FILE:   "Cpxtfs/fyf",            // Bowser.exe
+            PEACH_FILE:  "Qfbdi/uyu",             // Peach.txt
+            GOOMBA_FILE: "Hppncb/fyf",            // Goomba.exe
+            BOO_FILE:    "Cpp/fyf",               // Boo.exe
+            COIN_FILE:   "Qjfdf`Ps/uyu",          // Piece_Or.txt
+            GRIMOIRE:    "Hsjnpjsf`Cpp/uyu",      // Grimoire_Boo.txt
+        };
+
+        /* =====================================================================
+         * 2. RETRO 8-BIT WEB AUDIO SYNTHESIZER (NO EXTERNAL FILES)
+         * ===================================================================== */
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration, type = "square", delay = 0, vol = 0.08) {
+            if (isMuted) return;
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + delay);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        const SFX = {
+            coin() {
+                playTone(987.77, 0.08, "square", 0);
+                playTone(1318.51, 0.22, "square", 0.08);
+            },
+            enemy() {
+                playTone(440, 0.07, "sawtooth", 0);
+                playTone(330, 0.07, "sawtooth", 0.07);
+                playTone(220, 0.14, "sawtooth", 0.14);
+            },
+            unlock() {
+                playTone(523.25, 0.08, "square", 0);
+                playTone(659.25, 0.08, "square", 0.08);
+                playTone(783.99, 0.08, "square", 0.16);
+                playTone(1046.50, 0.22, "square", 0.24);
+            },
+            error() {
+                playTone(160, 0.12, "sawtooth", 0, 0.1);
+                playTone(120, 0.18, "sawtooth", 0.12, 0.1);
+            },
+            boom() {
+                playTone(140, 0.15, "sawtooth", 0, 0.14);
+                playTone(95, 0.2, "sawtooth", 0.12, 0.14);
+                playTone(65, 0.35, "sawtooth", 0.28, 0.14);
+            },
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                const times = [0, 0.12, 0.24, 0.36, 0.54, 0.66];
+                const durs  = [0.11, 0.11, 0.11, 0.16, 0.11, 0.45];
+                notes.forEach((n, i) => playTone(n, durs[i], "square", times[i], 0.09));
+            }
+        };
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const txt = isMuted ? "🔇 Son : OFF" : "🔊 Son : ON";
+            const shortTxt = isMuted ? "🔇 OFF" : "🔊 ON";
+            document.getElementById("auth-mute-btn").textContent = txt;
+            document.getElementById("game-mute-btn").textContent = shortTxt;
+        }
+
+        /* =====================================================================
+         * 3. CRISP PIXEL ART SVG RENDERER
+         * ===================================================================== */
+        const PIXEL_COLORS = {
+            ".": null,
+            "R": "#ef4444", // Red
+            "D": "#991b1b", // Dark Red
+            "B": "#2563eb", // Blue
+            "S": "#fed7aa", // Skin
+            "M": "#92400e", // Brown
+            "K": "#111827", // Black
+            "W": "#f8fafc", // White
+            "Y": "#facc15", // Yellow/Gold
+            "O": "#f97316", // Orange/Lava
+            "G": "#22c55e", // Green
+            "L": "#86efac", // Light Green
+            "E": "#15803d", // Dark Green
+            "P": "#f472b6", // Pink
+            "C": "#22d3ee", // Cyan
+            "A": "#64748b", // Stone Grey
+            "Z": "#334155", // Dark Grey
+        };
+
+        function makePixelSVG(grid, pixelSize = 5) {
+            const h = grid.length;
+            const w = grid[0].length;
+            let rects = "";
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const col = PIXEL_COLORS[grid[y][x]];
+                    if (col) {
+                        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
+                    }
+                }
+            }
+            return `<svg width="${w * pixelSize}" height="${h * pixelSize}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+        }
+
+        const SPRITES = {
+            mario: [
+                "....RRRRRR......",
+                "...RRRRRRRRRR...",
+                "...MMMSSKS......",
+                "..MSMSSSSKSS....",
+                "..MSMMSSSSKSS...",
+                "..MMSSSSKKKK....",
+                "....SSSSSSS.....",
+                "...RRBRRR.......",
+                "..RRRBRRBRRR....",
+                ".RRRRBBBB.RRRR..",
+                ".SS.BBYBBY.SS...",
+                ".SSSBBBBBBSSS...",
+                "..SSBBBBBBSS....",
+                "...BBB..BBB.....",
+                "..MMM....MMM....",
+                ".MMMM....MMMM..."
+            ],
+            toad: [
+                "....RRRRRR......",
+                "..RRWWRRWWRR....",
+                ".RRWWWRRWWWRR...",
+                ".RRWWWRRWWWRR...",
+                ".RRRRRRRRRRRR...",
+                "..RRRRRRRRRR....",
+                "....SSSSSS......",
+                "...SSKSSKSS.....",
+                "...SSSSSSSS.....",
+                "....BBBBBB......",
+                "...BBWWWWBB.....",
+                "....MM..MM......"
+            ],
+            goomba: [
+                ".....MMMM.......",
+                "...MMMMMMMM.....",
+                "..MMMMMMMMMM....",
+                ".MMKMMMMMMKMM...",
+                "MMWKWMMMMWKWMM..",
+                "MMWKWMMMMWKWMM..",
+                "MMMMMMMMMMMMMM..",
+                ".MMWMMMMMMWMM...",
+                "...SSSSSSSS.....",
+                "..KKKSSSSKKK....",
+                ".KKKK....KKKK..."
+            ],
+            pipe: [
+                ".EGGGGGGGGGGGE..",
+                ".ELLGGGGGGGGEE..",
+                ".ELLGGGGGGGGEE..",
+                ".EEEEEEEEEEEEE..",
+                "..ELLGGGGGGEE...",
+                "..ELLGGGGGGEE...",
+                "..ELLGGGGGGEE...",
+                "..ELLGGGGGGEE...",
+                "..ELLGGGGGGEE..."
+            ],
+            ravin_broken: [
+                "GGGG........GGGG",
+                "MMMM........MMMM",
+                "MMMM........MMMM",
+                "MMMM........MMMM",
+                "MMMM..OOOO..MMMM",
+                "MMMOYOOOOOYOMMMM",
+                "RRRRRRRRRRRRRRRR"
+            ],
+            ravin_bridge: [
+                "GGGG........GGGG",
+                "MMMMYYYYYYYYMMMM",
+                "MMMMMMMMMMMMMMMM",
+                "MMMM........MMMM",
+                "MMMM..OOOO..MMMM",
+                "MMMOYOOOOOYOMMMM",
+                "RRRRRRRRRRRRRRRR"
+            ],
+            pyramid: [
+                ".......YY.......",
+                "......YYYY......",
+                ".....OOYYOO.....",
+                "....OOOOOOOO....",
+                "...OOOOCCOOOO...",
+                "..OOOOCCCCOOOO..",
+                ".OOOOOCCCCOOOOO.",
+                "OOOOOOOOOOOOOOOO",
+                "MMMMMMMMMMMMMMMM"
+            ],
+            boo: [
+                "....WWWWWW......",
+                "..WWWWWWWWWW....",
+                ".WWWWKWWKWWWW...",
+                ".WWWWKWWKWWWW...",
+                "WWWWWWWWWWWWWW..",
+                "WWWWWKRRRRKWWW..",
+                "WWWWWWWRRRRWWW..",
+                ".WWWWWWPPWWWW...",
+                "..WWWWWWWWWW....",
+                "...WWW..WWW....."
+            ],
+            fortress: [
+                ".AA..AA..AA..AA.",
+                ".AAAAAAAAAAAAAA.",
+                "..AZZAAAAAAZZA..",
+                "..AZZAARRRAAZA..",
+                "..AAAAARRRAAAA..",
+                "..AAAAARRRAAAA..",
+                ".ZZZZZZZZZZZZZZ."
+            ],
+            bowser: [
+                ".W....RRRR....W.",
+                ".WW..GRRRRGG.WW.",
+                "..GGGYKGGKYGGG..",
+                ".GGGGGGGGGGGGGG.",
+                ".YGGWRRRRRRWGGY.",
+                "..GGWRRRRRRWGG..",
+                ".GGGOYYYYYYOGGG.",
+                ".GGGOYYYYYYOGGG.",
+                "..GGGG....GGGG.."
+            ],
+            star: [
+                "......YY........",
+                ".....YYYY.......",
+                ".YYYYYYYYYYYY...",
+                "..YYYYYYYYYY....",
+                "...YYKYYKYY.....",
+                "...YYYYYYYY.....",
+                "..YYYY..YYYY....",
+                ".YYY......YYY..."
+            ],
+            peach: [
+                "....Y.YY.Y......",
+                "....YYYYYY......",
+                "...YYYYYYYY.....",
+                "..YYSSKKSSYY....",
+                "..YYSSSSSSYY....",
+                "...PPPPPPPP.....",
+                "..PPPPPPPPPP....",
+                ".PPPPPPPPPPPP..."
+            ]
+        };
+
+        /* =====================================================================
+         * 4. HASHING & AUTHENTICATION / SAVE SYSTEM
+         * ===================================================================== */
+        let authMode = "new";
+        let currentProfileKey = null;
+        let currentPasswordHash = null;
+        let state = null;
+        let cmdHistory = [];
+        let historyIdx = -1;
+
+        function normalizeKey(prenom, nom) {
+            const clean = (s) => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+            return "scb_save_" + clean(prenom) + "_" + clean(nom);
+        }
+
+        // Deterministic salted hash (works 100% on file:// and https://)
+        function hashPassword(prenom, nom, password) {
+            const str = normalizeKey(prenom, nom) + "::" + password + "::SCB_SALT_2026";
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36).toUpperCase();
+        }
+
+        function createFreshState(prenom, nom) {
+            return {
+                prenom: prenom.trim(),
+                nom: nom.trim(),
+                loc: "Hub",
+                score: 0,
+                moves: 0,
+                hearts: 3,
+                badges: [],
+                flags: {
+                    goomba_dead: false,
+                    coin_taken: false,
+                    has_key: false,
+                    bridge_built: false,
+                    s3_open: false,
+                    s4_open: false,
+                    boo_dead: false,
+                    has_star: false,
+                    s5_open: false,
+                    badge_ok: false,
+                    door_ok: false,
+                    s6_open: false,
+                    shield_dead: false,
+                    boss_dead: false,
+                    won: false
+                }
+            };
+        }
+
+        function switchAuthTab(mode) {
+            authMode = mode;
+            const tabNew = document.getElementById("tab-new");
+            const tabLogin = document.getElementById("tab-login");
+            const warn = document.getElementById("new-game-warning");
+            const info = document.getElementById("login-info-box");
+            const importBox = document.getElementById("import-box");
+            const btn = document.getElementById("auth-submit-btn");
+            hideAuthMessages();
+
+            if (mode === "new") {
+                tabNew.className = "pixel-btn py-3 px-2 rounded-lg bg-emerald-600 text-white cursor-pointer";
+                tabLogin.className = "pixel-btn py-3 px-2 rounded-lg bg-slate-700 text-slate-300 cursor-pointer";
+                warn.classList.remove("hidden");
+                info.classList.add("hidden");
+                importBox.classList.add("hidden");
+                btn.textContent = "▶ CRÉER MA SAUVEGARDE ET JOUER";
+            } else {
+                tabLogin.className = "pixel-btn py-3 px-2 rounded-lg bg-cyan-600 text-white cursor-pointer";
+                tabNew.className = "pixel-btn py-3 px-2 rounded-lg bg-slate-700 text-slate-300 cursor-pointer";
+                warn.classList.add("hidden");
+                info.classList.remove("hidden");
+                importBox.classList.remove("hidden");
+                btn.textContent = "▶ SE CONNECTER ET REPRENDRE";
+            }
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById("auth-error");
+            el.textContent = "⛔ " + msg;
+            el.classList.remove("hidden");
+            document.getElementById("auth-success").classList.add("hidden");
+            SFX.error();
+        }
+
+        function showAuthSuccess(msg) {
+            const el = document.getElementById("auth-success");
+            el.textContent = "✅ " + msg;
+            el.classList.remove("hidden");
+            document.getElementById("auth-error").classList.add("hidden");
+        }
+
+        function hideAuthMessages() {
+            document.getElementById("auth-error").classList.add("hidden");
+            document.getElementById("auth-success").classList.add("hidden");
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            hideAuthMessages();
+            initAudio();
+
+            const prenom = document.getElementById("inp-prenom").value.trim();
+            const nom = document.getElementById("inp-nom").value.trim();
+            const pass = document.getElementById("inp-pass").value;
+
+            if (!prenom || !nom || pass.length < 3) {
+                showAuthError("Remplis ton Prénom, ton Nom et un Mot de passe (3 caractères minimum).");
+                return;
+            }
+
+            const key = normalizeKey(prenom, nom);
+            const passHash = hashPassword(prenom, nom, pass);
+            const existingRaw = localStorage.getItem(key);
+
+            if (authMode === "new") {
+                if (existingRaw) {
+                    showAuthError("Un compte existe déjà pour " + prenom + " " + nom + " ! Clique sur l'onglet 'CONTINUER' pour te connecter.");
+                    return;
+                }
+                state = createFreshState(prenom, nom);
+                currentProfileKey = key;
+                currentPasswordHash = passHash;
+                saveProgress();
+                SFX.unlock();
+                startGameSession(true);
+            } else {
+                if (!existingRaw) {
+                    showAuthError("Aucune sauvegarde trouvée pour " + prenom + " " + nom + " sur cet ordinateur.");
+                    return;
+                }
+                try {
+                    const parsed = JSON.parse(existingRaw);
+                    if (parsed.passHash !== passHash) {
+                        showAuthError("Mot de passe incorrect ! Accès refusé.");
+                        return;
+                    }
+                    state = parsed.state;
+                    currentProfileKey = key;
+                    currentPasswordHash = passHash;
+                    SFX.unlock();
+                    startGameSession(false);
+                } catch (err) {
+                    showAuthError("Fichier de sauvegarde corrompu.");
+                }
+            }
+        }
+
+        function saveProgress() {
+            if (!currentProfileKey || !state) return;
+            const payload = {
+                passHash: currentPasswordHash,
+                updatedAt: new Date().toISOString(),
+                state: state
+            };
+            localStorage.setItem(currentProfileKey, JSON.stringify(payload));
+        }
+
+        function manualSave() {
+            saveProgress();
+            SFX.coin();
+            printLine("💾 Progression sauvegardée avec succès !", "text-emerald-400 font-semibold");
+            focusCmdInput();
+        }
+
+        function exportSaveFile() {
+            if (!currentProfileKey || !state) return;
+            saveProgress();
+            const data = localStorage.getItem(currentProfileKey);
+            const blob = new Blob([data], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `save_${state.prenom}_${state.nom}.json`.replace(/\s+/g, "_");
+            a.click();
+            URL.revokeObjectURL(url);
+            printLine("💾 Fichier de sauvegarde exporté ! Conserve-le si tu changes d'ordinateur.", "text-cyan-400");
+        }
+
+        function importSaveFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed.passHash || !parsed.state || !parsed.state.prenom || !parsed.state.nom) {
+                        showAuthError("Fichier .json invalide.");
+                        return;
+                    }
+                    const key = normalizeKey(parsed.state.prenom, parsed.state.nom);
+                    localStorage.setItem(key, JSON.stringify(parsed));
+                    document.getElementById("game-screen").classList.add("hidden");
+                    document.getElementById("auth-screen").classList.remove("hidden");
+                    switchAuthTab("login");
+                    document.getElementById("inp-prenom").value = parsed.state.prenom;
+                    document.getElementById("inp-nom").value = parsed.state.nom;
+                    document.getElementById("inp-pass").value = "";
+                    showAuthSuccess("Sauvegarde importée pour " + parsed.state.prenom + " " + parsed.state.nom + " ! Entre ton mot de passe pour vérifier ton identité et continuer.");
+                } catch (err) {
+                    showAuthError("Impossible de lire ce fichier de sauvegarde.");
+                }
+                event.target.value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        function logoutToTitle() {
+            saveProgress();
+            document.getElementById("game-screen").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
+            document.getElementById("inp-pass").value = "";
+            switchAuthTab("login");
+            showAuthSuccess("Ta partie a été sauvegardée !");
+        }
+
+        /* =====================================================================
+         * 5. TERMINAL UI, HUD, TYPEWRITER & SCENE RENDERING
+         * ===================================================================== */
+        function startGameSession(isNew) {
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("game-screen").classList.remove("hidden");
+            document.getElementById("terminal-output").innerHTML = "";
+
+            printLine("Microsoft Windows [version 10.0.19045.5131]", "text-slate-400");
+            printLine("(c) Microsoft Corporation. Tous droits réservés.", "text-slate-500");
+            printLine("");
+
+            if (isNew) {
+                printDialogue("TOAD", `Bienvenue ${state.prenom} ! Bowser.exe a piraté le Royaume Champi et kidnappé Peach ! Tape 'dir' puis 'type Mission.txt' pour commencer ta quête.`, true);
+            } else {
+                printLine(`✅ Sauvegarde rechargée ! Bon retour ${state.prenom} ${state.nom}.`, "text-emerald-400 font-semibold");
+                printLine("Tape 'dir' pour observer les environs ou 'mission' pour voir ton prochain objectif.", "text-slate-400");
+            }
+
+            updateUI();
+            focusCmdInput();
+        }
+
+        function focusCmdInput() {
+            document.getElementById("cmd-input").focus();
+        }
+
+        function getPathString() {
+            const map = {
+                Hub: "C:\\Royaume_Champi",
+                Plaine: "C:\\Royaume_Champi\\Secteur_1_Plaine",
+                Tuyau: "C:\\Royaume_Champi\\Secteur_1_Plaine\\Tuyau_Vert",
+                Ravin: "C:\\Royaume_Champi\\Secteur_2_Ravin",
+                Desert: "C:\\Royaume_Champi\\Secteur_3_Desert",
+                Generateur: "C:\\Royaume_Champi\\Secteur_3_Desert\\Generateur",
+                Manoir: "C:\\Royaume_Champi\\Secteur_4_Manoir",
+                Salle: "C:\\Royaume_Champi\\Secteur_4_Manoir\\Salle_Secrete",
+                Forteresse: "C:\\Royaume_Champi\\Secteur_5_Forteresse",
+                Chateau: "C:\\Royaume_Champi\\Secteur_6_Chateau"
+            };
+            return map[state.loc] || "C:\\Royaume_Champi";
+        }
+
+        function updateUI() {
+            const f = state.flags;
+            document.getElementById("hud-name").textContent = `${state.prenom} ${state.nom}`;
+            document.getElementById("hud-score").textContent = state.score;
+
+            // Hearts
+            const fullH = "♥".repeat(state.hearts);
+            const emptyH = "♡".repeat(Math.max(0, 3 - state.hearts));
+            document.getElementById("hud-hearts").innerHTML = `<span class="text-red-500">${fullH}</span><span class="text-slate-600">${emptyH}</span>`;
+
+            // Items
+            const itemCount = (f.has_key ? 1 : 0) + (f.has_star ? 1 : 0);
+            document.getElementById("hud-items").textContent = `${itemCount}/2`;
+
+            // Progress bar (6 milestones)
+            const prog = (f.has_key ? 1 : 0) + (f.s3_open ? 1 : 0) + (f.s4_open ? 1 : 0) +
+                         (f.has_star ? 1 : 0) + (f.s6_open ? 1 : 0) + (f.boss_dead ? 1 : 0);
+            document.getElementById("hud-progress").textContent = "[" + "#".repeat(prog) + "-".repeat(6 - prog) + "]";
+
+            // Prompt label
+            document.getElementById("cmd-prompt-label").textContent = getPathString() + ">";
+
+            // Scene banner sprite & title
+            const spriteBox = document.getElementById("scene-sprite");
+            const titleEl = document.getElementById("scene-title");
+            const subEl = document.getElementById("scene-subtitle");
+
+            const scenes = {
+                Hub: {
+                    sprite: "toad",
+                    title: "HUB CENTRAL : VILLAGE TOAD",
+                    sub: "Le cœur du Royaume Champi. Tape 'dir' pour voir les secteurs ou 'type Mission.txt'."
+                },
+                Plaine: {
+                    sprite: f.goomba_dead ? "pipe" : "goomba",
+                    title: "SECTEUR 1 : LA PLAINE DES GOOMBAS",
+                    sub: f.goomba_dead ? "La plaine est libre ! Tu peux entrer dans 'Tuyau_Vert'." : "Un Goomba.exe bloque l'accès au Tuyau_Vert !"
+                },
+                Tuyau: {
+                    sprite: "pipe",
+                    title: "SECTEUR 1-B : LE TUYAU VERT SOUTERRAIN",
+                    sub: "Un passage souterrain secret. Observe bien tous les fichiers..."
+                },
+                Ravin: {
+                    sprite: f.bridge_built ? "ravin_bridge" : "ravin_broken",
+                    title: "SECTEUR 2 : LE GRAND RAVIN DE LAVE",
+                    sub: f.bridge_built ? "Le pont est construit ! Traverse-le avec 'cd Pont'." : "Le pont est détruit au-dessus de la lave !"
+                },
+                Desert: {
+                    sprite: "pyramid",
+                    title: "SECTEUR 3 : LA PYRAMIDE DU DÉSERT",
+                    sub: "Un ancien générateur attend d'être alimenté pour ouvrir le Secteur 4."
+                },
+                Generateur: {
+                    sprite: "pyramid",
+                    title: "SECTEUR 3-B : SALLE DU GÉNÉRATEUR",
+                    sub: f.s4_open ? "Le générateur tourne à pleine puissance !" : "Le générateur est vide. Utilise 'cd ..' pour remonter."
+                },
+                Manoir: {
+                    sprite: f.boo_dead ? "fortress" : "boo",
+                    title: "SECTEUR 4 : LE MANOIR HANTÉ DE BOO",
+                    sub: f.boo_dead ? "Boo.exe a disparu. La Salle_Secrete est accessible." : "Un Boo.exe ricane devant la Salle_Secrete !"
+                },
+                Salle: {
+                    sprite: "star",
+                    title: "SECTEUR 4-B : LA SALLE SECRÈTE DE LUIGI",
+                    sub: "Un coffre blindé contient un trésor légendaire."
+                },
+                Forteresse: {
+                    sprite: "fortress",
+                    title: "SECTEUR 5 : LA FORTERESSE DE BOWSER",
+                    sub: "Un double verrou protège l'entrée du Château final."
+                },
+                Chateau: {
+                    sprite: f.boss_dead ? "peach" : "bowser",
+                    title: "SECTEUR 6 : LE CHÂTEAU DE BOWSER (BOSS FINAL)",
+                    sub: f.boss_dead ? "Bowser.exe est vaincu ! Tape 'type Peach.txt' pour libérer la Princesse !" : "BOWSER.EXE rugit derrière son bouclier énergétique !"
+                }
+            };
+
+            const sc = scenes[state.loc] || scenes.Hub;
+            spriteBox.innerHTML = makePixelSVG(SPRITES[sc.sprite], 4);
+            titleEl.textContent = sc.title;
+            subEl.textContent = sc.sub;
+        }
+
+        function scrollTerminal() {
+            const out = document.getElementById("terminal-output");
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function printLine(text, classes = "text-slate-200") {
+            const out = document.getElementById("terminal-output");
+            const div = document.createElement("div");
+            div.className = "whitespace-pre-wrap break-words " + classes;
+            div.textContent = text;
+            out.appendChild(div);
+            scrollTerminal();
+            return div;
+        }
+
+        function printHTML(html, classes = "") {
+            const out = document.getElementById("terminal-output");
+            const div = document.createElement("div");
+            div.className = classes;
+            div.innerHTML = html;
+            out.appendChild(div);
+            scrollTerminal();
+            return div;
+        }
+
+        function printDialogue(speaker, text, typewriter = true) {
+            const colors = {
+                TOAD: "text-emerald-400 border-emerald-500/70",
+                LUIGI: "text-green-400 border-green-500/70",
+                BOWSER: "text-red-400 border-red-500/70",
+                PEACH: "text-pink-400 border-pink-400/70",
+                SYSTÈME: "text-cyan-400 border-cyan-500/70"
+            };
+            const style = colors[speaker] || "text-yellow-400 border-yellow-500/70";
+            const out = document.getElementById("terminal-output");
+            const box = document.createElement("div");
+            box.className = `dialogue-box ${style}`;
+            const header = document.createElement("div");
+            header.className = "font-pixel text-[10px] mb-1.5";
+            header.textContent = `[ ${speaker} ]`;
+            const body = document.createElement("div");
+            body.className = "text-slate-100 whitespace-pre-wrap text-xs sm:text-sm";
+            box.appendChild(header);
+            box.appendChild(body);
+            out.appendChild(box);
+            scrollTerminal();
+
+            if (!typewriter) {
+                body.textContent = text;
+                return;
+            }
+
+            let idx = 0;
+            const speed = 12;
+            const timer = setInterval(() => {
+                body.textContent += text.charAt(idx);
+                idx++;
+                scrollTerminal();
+                if (idx >= text.length) clearInterval(timer);
+            }, speed);
+        }
+
+        function addBadge(badgeName) {
+            if (!state.badges.includes(badgeName)) {
+                state.badges.push(badgeName);
+                printLine(`★ NOUVEAU BADGE DÉBLOQUÉ : [${badgeName}]`, "text-yellow-300 font-bold");
+            }
+        }
+
+        function loseHeart(reason) {
+            SFX.error();
+            const win = document.getElementById("terminal-window");
+            win.classList.remove("animate-shake");
+            void win.offsetWidth;
+            win.classList.add("animate-shake");
+
+            state.hearts = Math.max(0, state.hearts - 1);
+            printLine(`💥 ${reason} (-1 ♥)`, "text-red-400 font-bold");
+
+            if (state.hearts <= 0) {
+                state.hearts = 3;
+                state.loc = "Hub";
+                printLine("☠️ Plus de cœurs ! Toad te ramène en sécurité au Hub central avec 3 cœurs (ta progression est conservée).", "text-amber-300 font-bold");
+            }
+            updateUI();
+            saveProgress();
+        }
+
+        /* =====================================================================
+         * 6. CMD COMMAND ENGINE
+         * ===================================================================== */
+        document.getElementById("cmd-input").addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                submitCommand();
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                if (cmdHistory.length > 0 && historyIdx < cmdHistory.length - 1) {
+                    historyIdx++;
+                    this.value = cmdHistory[cmdHistory.length - 1 - historyIdx];
+                }
+            } else if (e.key === "ArrowDown") {
+                e.preventDefault();
+                if (historyIdx > 0) {
+                    historyIdx--;
+                    this.value = cmdHistory[cmdHistory.length - 1 - historyIdx];
+                } else {
+                    historyIdx = -1;
+                    this.value = "";
+                }
+            }
+        });
+
+        function submitCommand() {
+            const input = document.getElementById("cmd-input");
+            const raw = input.value.trim();
+            input.value = "";
+            if (!raw) return;
+
+            initAudio();
+            cmdHistory.push(raw);
+            historyIdx = -1;
+            state.moves++;
+
+            printHTML(`<span class="text-emerald-400 font-bold">${getPathString()}&gt;</span> <span class="text-white">${escapeHtml(raw)}</span>`);
+            processCommand(raw);
+            updateUI();
+            saveProgress();
+        }
+
+        function escapeHtml(s) {
+            return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function processCommand(raw) {
+            // Handle echo with redirection '>' cleanly (with or without spaces)
+            if (/^echo\b/i.test(raw) && raw.includes(">")) {
+                handleEchoRedirect(raw);
+                return;
+            }
+
+            let parts = raw.split(/\s+/);
+            let cmd = parts[0].toLowerCase();
+            let args = parts.slice(1);
+
+            // Real CMD shortcuts
+            if (cmd === "cd..") { cmd = "cd"; args = [".."]; }
+            if (cmd === "cd\\") { cmd = "cd"; args = ["\\"]; }
+            if (args.length === 1 && args[0] === "/?") {
+                handleHelp([cmd]);
+                return;
+            }
+
+            switch (cmd) {
+                case "dir": handleDir(args); break;
+                case "cd": handleCd(args); break;
+                case "type": handleType(args); break;
+                case "del": handleDel(args); break;
+                case "mkdir":
+                case "md": handleMkdir(args); break;
+                case "copy": handleCopy(args); break;
+                case "find":
+                case "findstr": handleFind(raw.slice(parts[0].length).trim()); break;
+                case "echo": printLine(raw.slice(4).trim() || "ECHO est activé."); break;
+                case "ren":
+                case "rename": handleRen(args); break;
+                case "unlock": handleUnlock(args); break;
+                case "tree": handleTree(); break;
+                case "inv": handleInv(); break;
+                case "mission":
+                case "objectif": handleMission(); break;
+                case "cls":
+                    document.getElementById("terminal-output").innerHTML = "";
+                    break;
+                case "help": handleHelp(args); break;
+                case "save":
+                    saveProgress();
+                    printLine("💾 Progression sauvegardée avec succès !", "text-emerald-400");
+                    break;
+                case "exit":
+                    logoutToTitle();
+                    break;
+                default:
+                    SFX.error();
+                    printLine(`'${parts[0]}' n'est pas reconnu en tant que commande interne.`, "text-red-400");
+                    printLine("Tape 'help' pour voir les commandes ou 'mission' si tu es bloqué.", "text-slate-500");
+            }
+        }
+
+        // --- DIR ---
+        function handleDir(args) {
+            const showHidden = args.some(a => ["/a", "/ah", "/a:h"].includes(a.toLowerCase()));
+            const f = state.flags;
+            printLine(`\n Répertoire de ${getPathString()}\n`, "text-slate-300");
+            printLine(" 23/11/2026  10:00    <DIR>          .", "text-slate-400");
+            printLine(" 23/11/2026  10:00    <DIR>          ..", "text-slate-400");
+
+            const d = (name) => printHTML(` 23/11/2026  10:00    <span class="text-cyan-400 font-bold">&lt;DIR&gt;</span>          <span class="text-white font-bold">${name}</span>`);
+            const fl = (name, size, cls = "text-slate-200", tag = "") =>
+                printHTML(` 23/11/2026  10:00    ${String(size).padStart(10, " ")}     <span class="${cls}">${name}</span> ${tag}`);
+
+            if (state.loc === "Hub") {
+                fl("Mission.txt", "520");
+                d("Secteur_1_Plaine");
+                d("Secteur_2_Ravin");
+                if (f.s3_open) d("Secteur_3_Desert");
+                if (f.s4_open) d("Secteur_4_Manoir");
+                if (f.s5_open) d("Secteur_5_Forteresse");
+                if (f.s6_open) d("Secteur_6_Chateau");
+            } else if (state.loc === "Plaine") {
+                fl("Panneau_Plaine.txt", "210");
+                if (!f.goomba_dead) fl(_d(_S.GOOMBA_FILE), "2 048", "text-red-400 font-bold");
+                d("Tuyau_Vert");
+            } else if (state.loc === "Tuyau") {
+                fl("Note_Toad.txt", "290");
+                if (!f.coin_taken) fl(_d(_S.COIN_FILE), "128", "text-yellow-300");
+                if (!f.has_key && showHidden) {
+                    fl(_d(_S.KEY_FILE), "512", "text-yellow-400 font-bold", '<span class="text-amber-300 text-xs">[CACHÉ]</span>');
+                    addBadge("DIR /A - OEIL DE LYNX");
+                }
+            } else if (state.loc === "Ravin") {
+                fl("Panneau_Danger.txt", "240");
+                if (f.bridge_built) d(_d(_S.BRIDGE_DIR));
+            } else if (state.loc === "Desert") {
+                fl("Indice_Pyramide.txt", "310");
+                fl(_d(_S.SOLAR_FILE), "1 024", "text-yellow-300 font-bold");
+                d(_d(_S.GEN_DIR));
+            } else if (state.loc === "Generateur") {
+                if (f.s4_open) fl(_d(_S.SOLAR_FILE), "1 024", "text-yellow-300 font-bold");
+                else printLine("                     (Vide - en attente d'énergie)", "text-slate-500");
+            } else if (state.loc === "Manoir") {
+                fl("Journal_Luigi.txt", "320");
+                fl(_d(_S.GRIMOIRE), "1 840");
+                if (!f.boo_dead) fl(_d(_S.BOO_FILE), "4 096", "text-fuchsia-400 font-bold");
+                d("Salle_Secrete");
+            } else if (state.loc === "Salle") {
+                fl("Coffre_Code.txt", "210");
+            } else if (state.loc === "Forteresse") {
+                fl("Journal_Porte.txt", "390");
+                if (f.badge_ok) fl(_d(_S.BADGE_TXT), "24", "text-emerald-400 font-bold");
+                if (!f.door_ok) fl(_d(_S.DOOR_LOCK), "256", "text-red-400 font-bold");
+                else fl(_d(_S.DOOR_OPEN), "256", "text-emerald-400 font-bold");
+                if (f.s6_open) d("Secteur_6_Chateau");
+            } else if (state.loc === "Chateau") {
+                fl("Alarme_Chateau.txt", "300");
+                if (!f.shield_dead) fl(_d(_S.SHIELD_FILE), "8 192", "text-cyan-400 font-bold");
+                if (!f.boss_dead) fl(_d(_S.BOSS_FILE), "999 999", "text-red-500 font-bold");
+                if (f.boss_dead) fl(_d(_S.PEACH_FILE), "1 024", "text-pink-400 font-bold");
+            }
+            printLine("");
+        }
+
+        // --- CD ---
+        function handleCd(args) {
+            if (!args.length) {
+                printLine(getPathString());
+                return;
+            }
+            const target = args[0];
+            const tLow = target.toLowerCase();
+            const f = state.flags;
+
+            if (target === "\\" || target === "/") {
+                state.loc = "Hub";
+                return;
+            }
+
+            if (target === "..") {
+                const parents = {
+                    Plaine: "Hub", Ravin: "Hub", Desert: "Hub", Manoir: "Hub",
+                    Forteresse: "Hub", Chateau: "Hub",
+                    Tuyau: "Plaine", Generateur: "Desert", Salle: "Manoir"
+                };
+                if (parents[state.loc]) {
+                    state.loc = parents[state.loc];
+                } else {
+                    printLine("Tu es déjà à la racine du Royaume Champi.", "text-slate-400");
+                }
+                return;
+            }
+
+            if (state.loc === "Hub") {
+                if (tLow === "secteur_1_plaine") { state.loc = "Plaine"; return; }
+                if (tLow === "secteur_2_ravin") { state.loc = "Ravin"; return; }
+                if (tLow === "secteur_3_desert" && f.s3_open) { state.loc = "Desert"; return; }
+                if (tLow === "secteur_4_manoir" && f.s4_open) { state.loc = "Manoir"; return; }
+                if (tLow === "secteur_5_forteresse" && f.s5_open) { state.loc = "Forteresse"; return; }
+                if (tLow === "secteur_6_chateau" && f.s6_open) { tryEnterChateau(); return; }
+            }
+
+            if (state.loc === "Plaine" && tLow === "tuyau_vert") {
+                if (!f.goomba_dead) {
+                    loseHeart("Goomba.exe te barre la route ! Supprime-le d'abord avec 'del Goomba.exe' !");
+                    return;
+                }
+                state.loc = "Tuyau";
+                return;
+            }
+
+            if (state.loc === "Ravin" && tLow === _d(_S.BRIDGE_DIR).toLowerCase()) {
+                if (f.bridge_built) {
+                    f.s3_open = true;
+                    state.loc = "Desert";
+                    SFX.unlock();
+                    printLine("🌉 Tu traverses le pont au-dessus de la lave et arrives dans le Désert !", "text-emerald-400 font-bold");
+                    return;
+                }
+            }
+
+            if (state.loc === "Desert" && tLow === _d(_S.GEN_DIR).toLowerCase()) {
+                state.loc = "Generateur";
+                return;
+            }
+
+            if (state.loc === "Manoir" && tLow === "salle_secrete") {
+                if (!f.boo_dead) {
+                    loseHeart("Boo.exe te glace le sang ! Supprime-le d'abord avec 'del Boo.exe' !");
+                    return;
+                }
+                state.loc = "Salle";
+                return;
+            }
+
+            if (state.loc === "Forteresse" && tLow === "secteur_6_chateau" && f.s6_open) {
+                tryEnterChateau();
+                return;
+            }
+
+            SFX.error();
+            printLine("Le chemin d'accès spécifié est introuvable.", "text-red-400");
+        }
+
+        function tryEnterChateau() {
+            if (!state.flags.has_key) {
+                loseHeart("ACCÈS REFUSÉ ! La serrure du Château exige 'Cle_Rouge.sys' (cachée dans Tuyau_Vert du Secteur 1).");
+                return;
+            }
+            state.loc = "Chateau";
+            SFX.unlock();
+            printDialogue("BOWSER", "BWAHAHAHA ! Tu oses entrer dans mon Château ?! Mon bouclier énergétique est indestructible !", true);
+        }
+
+        // --- TYPE ---
+        function handleType(args) {
+            if (!args.length) {
+                printLine("Syntaxe : type <nom_du_fichier>", "text-slate-400");
+                return;
+            }
+            const file = args[0].toLowerCase();
+            const f = state.flags;
+
+            // Danger: trying to read enemy binaries
+            if ((state.loc === "Plaine" && file === _d(_S.GOOMBA_FILE).toLowerCase() && !f.goomba_dead) ||
+                (state.loc === "Manoir" && file === _d(_S.BOO_FILE).toLowerCase() && !f.boo_dead) ||
+                (state.loc === "Chateau" && file === _d(_S.BOSS_FILE).toLowerCase() && !f.boss_dead)) {
+                loseHeart("Aïe ! On ne lit pas un ennemi .exe avec 'type', il faut le supprimer avec 'del' !");
+                return;
+            }
+
+            if (state.loc === "Hub" && file === "mission.txt") {
+                printDialogue("TOAD",
+                    "Mario ! Bowser a verrouillé les 6 secteurs du Royaume Champi :\n" +
+                    "  1. Secteur_1_Plaine     : Trouve la clé cachée dans le tuyau.\n" +
+                    "  2. Secteur_2_Ravin      : Construis un pont pour atteindre le Désert.\n" +
+                    "  3. Secteur_3_Desert     : Alimente le Générateur de la Pyramide.\n" +
+                    "  4. Secteur_4_Manoir     : Trouve l'Étoile Invincible chez Boo.\n" +
+                    "  5. Secteur_5_Forteresse : Forge ton Badge et ouvre la porte.\n" +
+                    "  6. Secteur_6_Chateau    : Élimine Bowser.exe et sauve Peach !\n\n" +
+                    "ASTUCE : Utilise 'cd ..' pour remonter d'un dossier, et 'help' ou 'mission' si tu es bloqué !", true);
+                return;
+            }
+
+            if (state.loc === "Plaine" && file === "panneau_plaine.txt") {
+                printLine("📌 PANNEAU : Un Goomba.exe bloque le Tuyau_Vert !\nUtilise 'del Goomba.exe' pour l'éliminer, puis 'cd Tuyau_Vert'.", "text-amber-200");
+                return;
+            }
+
+            if (state.loc === "Tuyau" && file === "note_toad.txt") {
+                printDialogue("TOAD",
+                    "Chut ! J'ai caché la clé du Boss ici ! Elle est INVISIBLE avec un simple 'dir'.\n" +
+                    "Tape 'help dir' pour découvrir l'option qui affiche les fichiers cachés.\n" +
+                    "Une fois trouvée, tape 'type <nom_de_la_cle>' pour la ramasser, puis remonte au Hub avec 'cd ..' !", true);
+                return;
+            }
+
+            if (state.loc === "Tuyau" && file === _d(_S.COIN_FILE).toLowerCase()) {
+                if (!f.coin_taken) {
+                    f.coin_taken = true;
+                    state.score += 50;
+                    SFX.coin();
+                    printLine("🪙 DING ! Tu ramasses une Pièce d'Or brillante ! (+50 pts)", "text-yellow-300 font-bold");
+                } else {
+                    printLine("Pièce déjà ramassée !", "text-slate-400");
+                }
+                return;
+            }
+
+            if (state.loc === "Tuyau" && file === _d(_S.KEY_FILE).toLowerCase()) {
+                if (!f.has_key) {
+                    f.has_key = true;
+                    state.score += 150;
+                    SFX.unlock();
+                    printLine(`🔑 >>> TU AS RAMASSÉ : ${_d(_S.KEY_FILE)} ! (+150 pts) <<<`, "text-yellow-400 font-bold");
+                    printLine("Utilise 'cd ..' deux fois pour retourner au Hub central !", "text-cyan-400");
+                } else {
+                    printLine("Tu possèdes déjà cette clé.", "text-slate-400");
+                }
+                return;
+            }
+
+            if (state.loc === "Ravin" && file === "panneau_danger.txt") {
+                printLine("🌋 DANGER : Le pont vers le Désert est détruit !\nUtilise 'mkdir' pour construire un dossier nommé : Pont\nPuis traverse-le avec 'cd Pont' !", "text-orange-300");
+                return;
+            }
+
+            if (state.loc === "Desert" && file === "indice_pyramide.txt") {
+                printLine("🏜️ PYRAMIDE DU DÉSERT : Le portail vers le Secteur 4 (Le Manoir) est sans électricité.\nCopie le fichier 'Pile_Solaire.sys' dans le dossier 'Generateur' !\nTape 'help copy' pour voir la syntaxe exacte.", "text-yellow-200");
+                return;
+            }
+
+            if (state.loc === "Manoir" && file === "journal_luigi.txt") {
+                printDialogue("LUIGI",
+                    "Mario ! J'ai enfermé l'Étoile dans le coffre de 'Salle_Secrete'.\n" +
+                    "Le code secret est perdu au milieu de 'Grimoire_Boo.txt' (bien trop long à lire !).\n" +
+                    "Tape 'help find' pour apprendre à chercher le mot CODE dedans !", true);
+                return;
+            }
+
+            if (state.loc === "Manoir" && file === _d(_S.GRIMOIRE).toLowerCase()) {
+                printLine("[Ce grimoire contient 500 pages de logs ! Trop long à lire à la main.]", "text-slate-400");
+                printLine("Astuce : utilise la commande 'find' (tape 'help find') pour chercher le mot CODE !", "text-yellow-300");
+                return;
+            }
+
+            if (state.loc === "Salle" && file === "coffre_code.txt") {
+                printLine("🔒 COFFRE BLINDÉ DE LUIGI : Contient l'Étoile Invincible.\nPour l'ouvrir, tape : unlock <LE_CODE_TROUVÉ>", "text-yellow-300");
+                return;
+            }
+
+            if (state.loc === "Forteresse" && file === "journal_porte.txt") {
+                printDialogue("SYSTÈME",
+                    "DOUBLE VERROU DU CHÂTEAU :\n" +
+                    "1. Crée un fichier 'Badge.txt' contenant le mot MARIO grâce à la commande 'echo' et '>'.\n" +
+                    "   (Tape 'help echo' pour voir un exemple !)\n" +
+                    "2. Renomme 'Porte_Chateau.lock' en 'Porte_Chateau.open'.\n" +
+                    "   (Tape 'help ren' si besoin !)", true);
+                return;
+            }
+
+            if (state.loc === "Forteresse" && file === _d(_S.BADGE_TXT).toLowerCase() && f.badge_ok) {
+                printLine(_d(_S.BADGE_WORD), "text-emerald-300");
+                return;
+            }
+
+            if (state.loc === "Chateau" && file === "alarme_chateau.txt") {
+                printLine("🚨 ALARME DU CHÂTEAU :\n1. Détruis d'abord 'Bouclier_Bowser.sys' avec 'del' (nécessite Etoile_Invincible.sys).\n2. Achève ensuite 'Bowser.exe' avec 'del' !", "text-red-300");
+                return;
+            }
+
+            if (state.loc === "Chateau" && file === _d(_S.PEACH_FILE).toLowerCase() && f.boss_dead) {
+                triggerVictory();
+                return;
+            }
+
+            SFX.error();
+            printLine(`Le fichier '${args[0]}' est introuvable.`, "text-red-400");
+        }
+
+        // --- DEL ---
+        function handleDel(args) {
+            if (!args.length) { printLine("Syntaxe : del <nom_du_fichier>", "text-slate-400"); return; }
+            const file = args[0].toLowerCase();
+            const f = state.flags;
+
+            if (state.loc === "Plaine" && file === _d(_S.GOOMBA_FILE).toLowerCase() && !f.goomba_dead) {
+                f.goomba_dead = true;
+                state.score += 100;
+                SFX.enemy();
+                printLine("💥 POF ! Goomba.exe a été écrasé ! Le passage vers 'Tuyau_Vert' est libre ! (+100 pts)", "text-emerald-400 font-bold");
+                addBadge("DEL - CHASSEUR DE BUGS");
+                return;
+            }
+
+            if (state.loc === "Manoir" && file === _d(_S.BOO_FILE).toLowerCase() && !f.boo_dead) {
+                f.boo_dead = true;
+                state.score += 100;
+                SFX.enemy();
+                printLine("👻 POUF ! Boo.exe a disparu ! La 'Salle_Secrete' est libre ! (+100 pts)", "text-emerald-400 font-bold");
+                return;
+            }
+
+            if (state.loc === "Chateau" && file === _d(_S.SHIELD_FILE).toLowerCase() && !f.shield_dead) {
+                if (!f.has_star) {
+                    loseHeart("Les flammes de Bowser te repoussent ! Il te faut 'Etoile_Invincible.sys' (Secteur 4) !");
+                    return;
+                }
+                f.shield_dead = true;
+                state.score += 200;
+                SFX.unlock();
+                printLine("⚡ ZAP ! Grâce à ton Étoile, Bouclier_Bowser.sys est détruit ! (+200 pts)", "text-yellow-300 font-bold");
+                printLine("Bowser est sans défense ! Achève-le maintenant avec 'del Bowser.exe' !", "text-cyan-400");
+                return;
+            }
+
+            if (state.loc === "Chateau" && file === _d(_S.BOSS_FILE).toLowerCase() && !f.boss_dead) {
+                if (!f.shield_dead) {
+                    loseHeart("IMPOSSIBLE ! Bouclier_Bowser.sys protège Bowser ! Détruis le bouclier d'abord !");
+                    return;
+                }
+                f.boss_dead = true;
+                state.score += 500;
+                SFX.boom();
+                const win = document.getElementById("terminal-window");
+                win.classList.add("animate-boom");
+                setTimeout(() => win.classList.remove("animate-boom"), 750);
+                printLine("💥🔥 KABOOM ! BOWSER.EXE A ÉTÉ SUPPRIMÉ DU SYSTÈME ! (+500 pts) 🔥💥", "text-emerald-400 font-bold text-base");
+                printLine("La cage royale s'ouvre : le fichier 'Peach.txt' vient d'apparaître ! Tape 'type Peach.txt' !", "text-pink-400 font-bold");
+                addBadge("VAINQUEUR DE BOWSER");
+                return;
+            }
+
+            SFX.error();
+            printLine(`Impossible de supprimer '${args[0]}' ici.`, "text-red-400");
+        }
+
+        // --- MKDIR ---
+        function handleMkdir(args) {
+            if (!args.length) { printLine("Syntaxe : mkdir <nom_du_dossier>", "text-slate-400"); return; }
+            const dir = args[0].toLowerCase();
+            if (state.loc === "Ravin" && dir === _d(_S.BRIDGE_DIR).toLowerCase()) {
+                if (!state.flags.bridge_built) {
+                    state.flags.bridge_built = true;
+                    state.score += 150;
+                    SFX.unlock();
+                    printLine("🔨 Construction en cours... PONT CONSTRUIT ! (+150 pts)", "text-emerald-400 font-bold");
+                    printLine("Tape maintenant 'cd Pont' pour traverser vers le Secteur 3 !", "text-cyan-400");
+                    addBadge("MKDIR - ARCHITECTE");
+                } else {
+                    printLine("Le Pont existe déjà ! Tape 'cd Pont'.", "text-slate-400");
+                }
+                return;
+            }
+            printLine(`Pas besoin de construire '${args[0]}' ici.`, "text-slate-400");
+        }
+
+        // --- COPY ---
+        function handleCopy(args) {
+            if (args.length < 2) { printLine("Syntaxe : copy <fichier> <dossier>  (Tape 'help copy')", "text-slate-400"); return; }
+            const src = args[0].toLowerCase();
+            const dst = args[1].toLowerCase();
+            if (state.loc === "Desert" && src === _d(_S.SOLAR_FILE).toLowerCase() && dst === _d(_S.GEN_DIR).toLowerCase()) {
+                if (!state.flags.s4_open) {
+                    state.flags.s4_open = true;
+                    state.score += 200;
+                    SFX.unlock();
+                    printLine("        1 fichier(s) copié(s).", "text-emerald-300");
+                    printLine("⚡ BZZZT ! LE GÉNÉRATEUR S'ALLUME ! (+200 pts)", "text-yellow-300 font-bold");
+                    printLine("Le 'Secteur_4_Manoir' est maintenant ouvert au Hub ! Utilise 'cd ..' pour y retourner.", "text-cyan-400");
+                    addBadge("COPY - ÉLECTRICIEN");
+                } else {
+                    printLine("Le Générateur est déjà alimenté !", "text-slate-400");
+                }
+                return;
+            }
+            SFX.error();
+            printLine(`Impossible de copier '${args[0]}' vers '${args[1]}' ici.`, "text-red-400");
+        }
+
+        // --- FIND ---
+        function handleFind(argStr) {
+            const match = argStr.match(/^"([^"]+)"\s+(\S+)$/) || argStr.match(/^(\S+)\s+(\S+)$/);
+            if (!match) { printLine('Syntaxe : find CODE Grimoire_Boo.txt  (Tape \'help find\')', "text-slate-400"); return; }
+            const needle = match[1].replace(/"/g, "");
+            const fname = match[2].toLowerCase();
+
+            if (state.loc === "Manoir" && fname === _d(_S.GRIMOIRE).toLowerCase()) {
+                printLine(`\n---------- ${match[2].toUpperCase()}`, "text-slate-400");
+                if (needle.toLowerCase() === _d(_S.FIND_WORD).toLowerCase()) {
+                    SFX.coin();
+                    printLine(`Log #017 : [CONFIDENTIEL] CODE_ETOILE = ${_d(_S.SECRET_CODE)}`, "text-yellow-300 font-bold");
+                    addBadge("FIND - DÉTECTIVE");
+                } else {
+                    printLine(`(Aucune ligne ne contient '${needle}')`, "text-slate-500");
+                }
+                printLine("");
+                return;
+            }
+            SFX.error();
+            printLine(`Fichier introuvable : ${match[2]}`, "text-red-400");
+        }
+
+        // --- UNLOCK ---
+        function handleUnlock(args) {
+            if (state.loc !== "Salle") { printLine("Aucun coffre à déverrouiller ici.", "text-slate-400"); return; }
+            if (state.flags.has_star) { printLine("Le coffre est déjà ouvert et vidé !", "text-slate-400"); return; }
+            if (!args.length) { printLine("Syntaxe : unlock <CODE>", "text-slate-400"); return; }
+
+            if (args[0].toUpperCase() === _d(_S.SECRET_CODE)) {
+                state.flags.has_star = true;
+                state.flags.s5_open = true;
+                state.score += 250;
+                SFX.unlock();
+                printLine("✨ CLIC ! LE COFFRE S'OUVRE ! (+250 pts)", "text-yellow-300 font-bold");
+                printLine(`Tu obtiens : ${_d(_S.STAR_FILE)} !`, "text-emerald-400 font-bold");
+                printLine("Le 'Secteur_5_Forteresse' est débloqué au Hub ! Utilise 'cd ..' deux fois pour remonter.", "text-cyan-400");
+            } else {
+                SFX.error();
+                printLine("CODE INCORRECT ! Retourne dans le Manoir avec 'cd ..' et utilise 'find CODE Grimoire_Boo.txt'.", "text-red-400");
+            }
+        }
+
+        // --- ECHO > ---
+        function handleEchoRedirect(raw) {
+            const idx = raw.indexOf(">");
+            const textPart = raw.slice(4, idx).trim().replace(/^"|"$/g, "");
+            const filePart = raw.slice(idx + 1).trim();
+
+            if (!textPart || !filePart) {
+                printLine("Syntaxe incorrecte. Exemple : echo MARIO > Badge.txt", "text-red-400");
+                return;
+            }
+
+            printLine(`📄 Fichier '${filePart}' créé avec le contenu : ${textPart}`, "text-emerald-300");
+
+            if (state.loc === "Forteresse" &&
+                filePart.toLowerCase() === _d(_S.BADGE_TXT).toLowerCase() &&
+                textPart.toUpperCase() === _d(_S.BADGE_WORD)) {
+                if (!state.flags.badge_ok) {
+                    state.flags.badge_ok = true;
+                    state.score += 150;
+                    SFX.coin();
+                    printLine("✅ BADGE D'ACCÈS VALIDÉ ! Verrou 1/2 levé ! (+150 pts)", "text-yellow-300 font-bold");
+                    addBadge("ECHO > - FORGERON");
+                    checkForteresseUnlock();
+                }
+            }
+        }
+
+        // --- REN ---
+        function handleRen(args) {
+            if (args.length < 2) { printLine("Syntaxe : ren <ancien_nom> <nouveau_nom>", "text-slate-400"); return; }
+            const oldN = args[0].toLowerCase();
+            const newN = args[1].toLowerCase();
+
+            if (state.loc === "Forteresse" && oldN === _d(_S.DOOR_LOCK).toLowerCase() && newN === _d(_S.DOOR_OPEN).toLowerCase()) {
+                if (!state.flags.door_ok) {
+                    state.flags.door_ok = true;
+                    state.score += 150;
+                    SFX.coin();
+                    printLine("🔓 CLAC ! Porte renommée ! Verrou 2/2 levé ! (+150 pts)", "text-emerald-400 font-bold");
+                    addBadge("REN - SERRURIER");
+                    checkForteresseUnlock();
+                } else {
+                    printLine("La porte est déjà renommée !", "text-slate-400");
+                }
+                return;
+            }
+            SFX.error();
+            printLine(`Impossible de renommer '${args[0]}' en '${args[1]}' ici.`, "text-red-400");
+        }
+
+        function checkForteresseUnlock() {
+            if (state.flags.badge_ok && state.flags.door_ok && !state.flags.s6_open) {
+                state.flags.s6_open = true;
+                SFX.unlock();
+                printLine("\n🔥 LES DEUX VERROUS SONT LEVÉS ! 'Secteur_6_Chateau' EST OUVERT ! 🔥", "text-yellow-400 font-bold");
+                printLine("Tape 'cd Secteur_6_Chateau' pour affronter Bowser !", "text-cyan-400");
+            }
+        }
+
+        // --- TREE, INV, MISSION, HELP ---
+        function handleTree() {
+            const f = state.flags;
+            printLine("\nC:\\Royaume_Champi", "text-cyan-400 font-bold");
+            printLine(" ├── Secteur_1_Plaine");
+            printLine(" │    └── Tuyau_Vert");
+            printLine(" ├── Secteur_2_Ravin");
+            if (f.s3_open) printLine(" ├── Secteur_3_Desert [Generateur]");
+            if (f.s4_open) printLine(" ├── Secteur_4_Manoir [Salle_Secrete]");
+            if (f.s5_open) printLine(" ├── Secteur_5_Forteresse");
+            if (f.s6_open) printLine(" └── Secteur_6_Chateau");
+            printLine("");
+        }
+
+        function handleInv() {
+            const f = state.flags;
+            printLine(`\n=== INVENTAIRE DE ${state.prenom.toUpperCase()} ${state.nom.toUpperCase()} ===`, "text-cyan-400 font-bold");
+            printLine(`  Score   : ${state.score} pts  |  Commandes : ${state.moves}`, "text-yellow-300");
+            printLine(`  [${f.has_key ? "X" : " "}] ${_d(_S.KEY_FILE)}`, f.has_key ? "text-emerald-400" : "text-slate-500");
+            printLine(`  [${f.has_star ? "X" : " "}] ${_d(_S.STAR_FILE)}`, f.has_star ? "text-emerald-400" : "text-slate-500");
+            printLine(`  Badges  : ${state.badges.length ? state.badges.join(", ") : "(Aucun pour l'instant)"}\n`, "text-fuchsia-300");
+        }
+
+        function handleMission() {
+            const f = state.flags;
+            printLine("\n=== TON PROCHAIN OBJECTIF ===", "text-yellow-400 font-bold");
+            if (!f.has_key) {
+                printLine("Va dans 'Secteur_1_Plaine', élimine Goomba.exe, entre dans 'Tuyau_Vert' et trouve le fichier CACHÉ (indice : 'help dir').", "text-slate-200");
+            } else if (!f.s3_open) {
+                printLine("Retourne au Hub avec 'cd ..', va dans 'Secteur_2_Ravin', construis un dossier 'Pont' avec 'mkdir', puis traverse avec 'cd Pont'.", "text-slate-200");
+            } else if (!f.s4_open) {
+                printLine("Dans 'Secteur_3_Desert', copie 'Pile_Solaire.sys' dans 'Generateur' (indice : 'help copy').", "text-slate-200");
+            } else if (!f.has_star) {
+                printLine("Retourne au Hub avec 'cd ..', va dans 'Secteur_4_Manoir', élimine Boo.exe, cherche le mot CODE dans 'Grimoire_Boo.txt' avec 'find', puis ouvre le coffre dans 'Salle_Secrete'.", "text-slate-200");
+            } else if (!f.s6_open) {
+                printLine("Retourne au Hub avec 'cd ..', va dans 'Secteur_5_Forteresse' et lève les 2 verrous : 'echo MARIO > Badge.txt' et 'ren Porte_Chateau.lock Porte_Chateau.open'.", "text-slate-200");
+            } else if (!f.boss_dead) {
+                printLine("Entre dans 'Secteur_6_Chateau', détruis 'Bouclier_Bowser.sys' puis 'Bowser.exe' avec 'del' !", "text-slate-200");
+            } else {
+                printLine("Bowser est vaincu ! Tape 'type Peach.txt' dans 'Secteur_6_Chateau' pour recevoir ton diplôme !", "text-pink-400 font-bold");
+            }
+            printLine("");
+        }
+
+        function handleHelp(args) {
+            const pages = {
+                dir: "DIR : Liste les fichiers et dossiers.\n  dir       Liste standard\n  dir /a    Affiche aussi les fichiers CACHÉS !",
+                cd: "CD : Se déplacer dans les dossiers.\n  cd <dossier>   Entre dans un dossier\n  cd ..          Remonte au dossier parent",
+                type: "TYPE : Lit un fichier texte ou ramasse un objet .sys.\n  Exemple : type Mission.txt",
+                del: "DEL : Supprime un ennemi .exe ou un bouclier.\n  Exemple : del Goomba.exe",
+                mkdir: "MKDIR (ou MD) : Crée un nouveau dossier.\n  Exemple : mkdir Pont",
+                copy: "COPY : Copie un fichier dans un dossier.\n  Exemple : copy Pile_Solaire.sys Generateur",
+                find: "FIND : Recherche un mot-clé dans un fichier.\n  Exemple : find CODE Grimoire_Boo.txt",
+                echo: "ECHO : Écrit du texte dans un nouveau fichier avec '>'.\n  Exemple : echo MARIO > Badge.txt",
+                ren: "REN (ou RENAME) : Renomme un fichier.\n  Exemple : ren Porte_Chateau.lock Porte_Chateau.open",
+                unlock: "UNLOCK : Ouvre un coffre protégé par un code.\n  Exemple : unlock <CODE>"
+            };
+
+            if (args.length) {
+                let k = args[0].toLowerCase();
+                if (k === "md") k = "mkdir";
+                if (k === "rename") k = "ren";
+                if (k === "findstr") k = "find";
+                printLine("\n" + (pages[k] || `Aucune aide détaillée pour '${args[0]}'.`) + "\n", "text-cyan-300");
+                return;
+            }
+
+            printLine("\nCommandes disponibles (tape 'help <commande>' pour un exemple) :", "text-cyan-400 font-bold");
+            printLine("  DIR      Liste les fichiers (voir 'help dir' pour les fichiers cachés)");
+            printLine("  CD       Se déplace ('cd <dossier>' ou 'cd ..' pour remonter)");
+            printLine("  TYPE     Lit un fichier texte ou ramasse un objet .sys");
+            printLine("  DEL      Supprime un ennemi .exe ou un bouclier");
+            printLine("  MKDIR    Construit un dossier");
+            printLine("  COPY     Copie un fichier dans un dossier");
+            printLine("  FIND     Recherche un mot-clé dans un fichier");
+            printLine("  ECHO     Écrit du texte dans un fichier avec '>' (voir 'help echo')");
+            printLine("  REN      Renomme un fichier");
+            printLine("  UNLOCK   Ouvre un coffre à code");
+            printLine("  MISSION  Affiche ton prochain objectif si tu es bloqué");
+            printLine("  TREE     Carte des secteurs   |   INV : Inventaire & Badges");
+            printLine("  CLS      Efface l'écran       |   SAVE / EXIT : Sauvegarde et quitte\n");
+        }
+
+        /* =====================================================================
+         * 7. VICTORY & DIPLOMA GENERATION
+         * ===================================================================== */
+        function triggerVictory() {
+            state.flags.won = true;
+            saveProgress();
+            SFX.victory();
+
+            printDialogue("PEACH", `Merci ${state.prenom} ! Grâce à ta maîtrise de l'Invite de Commandes, le Royaume Champi est sauvé !`, false);
+
+            // Populate Diploma
+            document.getElementById("diploma-star-art").innerHTML = makePixelSVG(SPRITES.star, 4);
+            document.getElementById("diploma-peach-art").innerHTML = makePixelSVG(SPRITES.peach, 4);
+            document.getElementById("dip-fullname").textContent = `${state.prenom.toUpperCase()} ${state.nom.toUpperCase()}`;
+            document.getElementById("dip-score").textContent = `${state.score} pts`;
+            document.getElementById("dip-moves").textContent = state.moves;
+            document.getElementById("dip-date").textContent = new Date().toLocaleDateString("fr-BE");
+
+            // Badges
+            const bContainer = document.getElementById("dip-badges");
+            bContainer.innerHTML = "";
+            state.badges.forEach(b => {
+                const span = document.createElement("span");
+                span.className = "px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-[11px] font-bold";
+                span.textContent = "★ " + b;
+                bContainer.appendChild(span);
+            });
+
+            // Unique teacher verification code
+            const nomClean = state.nom.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+            const checkHash = hashPassword(state.prenom, state.nom, String(state.score + state.moves)).slice(0, 4);
+            document.getElementById("dip-cert-code").textContent = `CERT-${nomClean}-${state.score}-${state.moves}-${checkHash}`;
+
+            document.getElementById("diploma-modal").classList.remove("hidden");
+        }
+
+        function closeDiploma() {
+            document.getElementById("diploma-modal").classList.add("hidden");
+            focusCmdInput();
+        }
+
+        /* =====================================================================
+         * 8. INITIALIZATION ON LOAD
+         * ===================================================================== */
+        window.onload = function() {
+            document.getElementById("title-mario-art").innerHTML = makePixelSVG(SPRITES.mario, 5);
+        };
+    </script>
+</body>
+</html>
