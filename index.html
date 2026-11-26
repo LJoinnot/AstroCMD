@@ -499,7 +499,7 @@
     <!-- Terminal -->
     <div class="terminal-wrap">
       <div class="term-titlebar">
-        <span>Terminal AuralisOS v16 — C:\Galaxie_Auralis</span>
+        <span>Terminal AuralisOS v18 — C:\Galaxie_Auralis</span>
         <span style="color:var(--muted)">Tab : compléter | ↑↓ : historique | help : manuel</span>
       </div>
       <div class="scene-banner" id="scene-banner">
@@ -1016,6 +1016,7 @@ function renderFolderScene() {
   const curNode = getCurrentNode();
 
   ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, W, H);
   const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h)); };
 
   // ---- HUB ----
@@ -1198,22 +1199,59 @@ function renderFolderScene() {
   }
   // ---- SECTEUR 2 : CANYON ----
   else if (curName === 'Secteur_02_Canyon' || curName === 'Passerelle') {
-    drawDitherSky(ctx, W, 0, 56, ['#260904', '#59160a', '#9a3412', '#ea580c']);
-    // Glowing Martian sun with halo
-    drawGlowCircle(ctx, 190, 20, 16, ['rgba(251,146,60,0.35)', '#fb923c', '#fde047']);
-    // Layered distant mesas
-    drawShadedMountain(ctx, 76, 26, 42, 58, '#c2410c', '#7c2d12', '#431407');
-    drawShadedMountain(ctx, 148, 22, 48, 58, '#c2410c', '#7c2d12', '#431407');
-    // Foreground stratified Canyon Cliffs
-    px(0, 48, 74, 52, '#7c2d12'); px(0, 48, 74, 4, '#fb923c'); px(0, 56, 74, 3, '#9a3412'); px(0, 66, 74, 3, '#431407');
-    px(166, 48, 74, 52, '#7c2d12'); px(166, 48, 74, 4, '#fb923c'); px(166, 56, 74, 3, '#9a3412'); px(166, 66, 74, 3, '#431407');
-    // Molten chasm glow + rising heat embers
-    px(74, 76, 92, 24, '#9a3412'); px(74, 84, 92, 16, '#f97316'); px(86, 90, 68, 10, '#fde047');
-    for (let i = 0; i < 6; i++) px(84 + i * 14, 84 - ((tick * 3 + i * 9) % 28), 2, 2, '#fde047');
+    // Full twilight Martian sky + deep canyon abyss backdrop (zero leftover pixels!)
+    drawDitherSky(ctx, W, 0, 56, ['#1c0605', '#4a120a', '#8c280e', '#d95216']);
+    drawDitherSky(ctx, W, 56, H, ['#240705', '#3b0c06', '#6b160a', '#b91c1c']);
+    // Proper glowing Martian sun (bright core -> warm halo)
+    drawGlowCircle(ctx, 194, 18, 13, ['#fef9c3', '#fde047', '#fb923c', 'rgba(251,146,60,0.28)']);
+    // Floating asteroids in upper sky
+    px(26, 11, 8, 5, '#57534e'); px(26, 11, 5, 2, '#a8a29e');
+    px(114, 8, 6, 4, '#57534e'); px(114, 8, 3, 2, '#a8a29e');
+    px(154, 14, 5, 3, '#44403c'); px(154, 14, 3, 1, '#78716c');
+    // Distant mesas & canyon rim silhouette
+    drawShadedMountain(ctx, 56, 28, 36, 56, '#c2410c', '#7c2d12', '#3b0d06');
+    drawShadedMountain(ctx, 124, 32, 30, 56, '#9a3412', '#6b1d0c', '#2e0905');
+    drawShadedMountain(ctx, 178, 24, 42, 56, '#c2410c', '#7c2d12', '#3b0d06');
+    // Deep chasm inner shadow walls (tapered gorge)
+    px(64, 54, 14, 46, '#2b0905'); px(78, 66, 10, 34, '#1f0604');
+    px(162, 54, 14, 46, '#2b0905'); px(152, 66, 10, 34, '#1f0604');
+    // Molten lava river at bottom of chasm with animated ripples
+    px(74, 82, 92, 18, '#dc2626');
+    px(78, 86, 84, 14, '#f97316');
+    px(86, 91, 68, 9, '#facc15');
+    for (let i = 0; i < 4; i++) {
+      const lx = 84 + ((i * 22 + tick * 2) % 64);
+      px(lx, 88 + (i % 2) * 4, 12, 2, '#fef08a');
+    }
+    // Rising heat embers inside the chasm
+    for (let i = 0; i < 6; i++) {
+      const ey = 82 - ((tick * 3 + i * 7) % 30);
+      const ex = 86 + i * 13 + ((tick + i) % 3) - 1;
+      px(ex, ey, 2, 2, i % 2 ? '#fef08a' : '#fb923c');
+    }
+    // Left & Right Stratified Rocky Cliffs (with jagged overhangs)
+    px(0, 48, 68, 52, '#7c2d12'); px(68, 52, 6, 48, '#5c1f0c');
+    px(0, 48, 68, 4, '#fb923c'); px(0, 52, 68, 2, '#c2410c');
+    px(0, 60, 68, 3, '#431407'); px(0, 72, 66, 3, '#431407'); px(0, 84, 62, 3, '#2b0905');
+    px(172, 48, 68, 52, '#7c2d12'); px(166, 52, 6, 48, '#5c1f0c');
+    px(172, 48, 68, 4, '#fb923c'); px(172, 52, 68, 2, '#c2410c');
+    px(172, 60, 68, 3, '#431407'); px(174, 72, 66, 3, '#431407'); px(178, 84, 62, 3, '#2b0905');
+    // Bridge anchor pylons on both cliff edges
+    px(56, 42, 8, 8, '#475569'); px(58, 44, 4, 3, '#38bdf8');
+    px(176, 42, 8, 8, '#475569'); px(178, 44, 4, 3, '#38bdf8');
     const hasBridge = (curName === 'Passerelle') || (curNode && curNode.children['Passerelle']);
     if (hasBridge) {
-      px(70, 50, 100, 6, '#0284c7'); px(70, 50, 100, 3, '#38bdf8'); px(70, 51, 100, 1, '#e0f2fe');
-      for (let x = 76; x < 166; x += 12) px(x, 47, 2, 3, '#7dd3fc');
+      // Glowing cyan holographic bridge spanning the canyon!
+      px(64, 51, 112, 4, 'rgba(56,189,248,0.28)');
+      px(64, 48, 112, 5, '#0284c7'); px(64, 48, 112, 2, '#7dd3fc'); px(64, 48, 112, 1, '#e0f2fe');
+      for (let x = 72; x < 170; x += 14) px(x, 45, 2, 3, tick % 2 ? '#e0f2fe' : '#38bdf8');
+    } else {
+      // Snapped / destroyed bridge stubs so the gap is obvious
+      px(64, 49, 14, 3, '#475569'); px(76, 51, 4, 2, '#94a3b8');
+      px(162, 49, 14, 3, '#475569'); px(160, 51, 4, 2, '#94a3b8');
+      // Warning red blinkers on pylons
+      px(58, 40, 4, 2, tick % 2 ? '#ef4444' : '#7f1d1d');
+      px(178, 40, 4, 2, tick % 2 ? '#ef4444' : '#7f1d1d');
     }
   }
   else if (curName === 'Mine_Asteroide' || curName === 'Mur_Briques') {
@@ -1222,7 +1260,7 @@ function renderFolderScene() {
     px(16, 8, 12, 86, '#78350f'); px(20, 8, 4, 86, '#92400e');
     px(212, 8, 12, 86, '#78350f'); px(216, 8, 4, 86, '#92400e');
     px(14, 8, 212, 10, '#92400e');
-    drawGlowCircle(ctx, 40, 22, 8, ['rgba(250,204,21,0.22)', '#f59e0b', '#fef08a']);
+    drawGlowCircle(ctx, 40, 22, 8, ['#fef08a', '#f59e0b', 'rgba(250,204,21,0.22)']);
     const hasBrickWall = (curName === 'Mur_Briques') || (curNode && curNode.children['Mur_Briques']);
     if (hasBrickWall) {
       px(72, 24, 96, 50, '#9a3412');
@@ -1235,8 +1273,8 @@ function renderFolderScene() {
   // ---- SECTEUR 3 : DUNES ----
   else if (curName === 'Secteur_03_Dunes') {
     drawDitherSky(ctx, W, 0, 62, ['#3b1206', '#7c2d12', '#c2410c', '#f59e0b']);
-    drawGlowCircle(ctx, 38, 20, 12, ['rgba(253,224,71,0.3)', '#facc15', '#fef9c3']);
-    drawGlowCircle(ctx, 62, 26, 7, ['rgba(251,146,60,0.3)', '#fb923c', '#fde047']);
+    drawGlowCircle(ctx, 38, 20, 12, ['#fef9c3', '#facc15', 'rgba(253,224,71,0.28)']);
+    drawGlowCircle(ctx, 62, 26, 7, ['#fde047', '#fb923c', 'rgba(251,146,60,0.28)']);
     // Rolling shaded sand dunes
     px(0, 60, W, 40, '#d97706');
     for (let x = 0; x < W; x++) {
@@ -1369,7 +1407,7 @@ function renderFolderScene() {
       drawStoneArch(ctx, 120, 14, 82, 74, '#0f293a', '#38bdf8', '#04121c');
       px(38, 16, 164, 58, tick % 6 === 0 ? '#0c3547' : '#061924');
       if (!curNode || curNode.children['Spectre_Vide.exe']) {
-        drawGlowCircle(ctx, 120, 36, 22, ['rgba(56,189,248,0.12)', 'rgba(186,230,253,0.16)']);
+        drawGlowCircle(ctx, 120, 36, 22, ['rgba(186,230,253,0.18)', 'rgba(56,189,248,0.10)']);
         drawSpriteOnCtx(ctx, SPRITES.spectre, 96, 22 + (tick % 3), 3);
       }
     }
@@ -3642,12 +3680,17 @@ function cmdCopyMove(args, isMove) {
       }
       delete srcParent.children[fname];
       if (srcItem.kind === 'crystal') {
+        dstDir.children[fname] = JSON.parse(JSON.stringify(srcItem));
+        dstDir.children[fname].hidden = false;
         if (!state.crystals.includes(srcItem.starId)) {
           state.crystals.push(srcItem.starId);
           state.score += 150;
           state.coins += 25;
           sfx('coin');
           printLine(`★ CRISTAL STELLAIRE RANGÉ DANS LE SAC (${state.crystals.length}/30) ! +150 pts, +25 crédits`, "c-purple c-bold");
+        } else {
+          sfx('ok');
+          printLine(`        1 cristal rangé dans le Sac.`, "c-green");
         }
         return;
       }
@@ -3948,7 +3991,7 @@ function cmdColor(args) {
 // 8B. CONFIGURATION GOOGLE DRIVE PROF & TEST FORMATIF (/20)
 // ============================================================================
 // Colle ici l'URL de ton Google Apps Script (voir SCRIPT_GOOGLE_DRIVE.txt) :
-const DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw9qlNolHzxjPdaacTKjpwhNkywIghS3Z3KjvCXSkh0RyTEAFCxujo0hhA1Rii-PgLagQ/exec";
+const DRIVE_WEBHOOK_URL = "";
 
 const QUIZ_QUESTIONS = [
   { id:1,  type:'mcq', q:"Quelle commande affiche les fichiers et dossiers CACHÉS du répertoire courant ?",
