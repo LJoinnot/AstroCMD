@@ -94,14 +94,18 @@
 
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
   body {
     background: radial-gradient(circle at 20% 20%, #101c36 0%, var(--bg) 65%);
     color: var(--text);
     font-family: var(--font-mono);
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
   }
   body::after {
     content: "";
@@ -111,7 +115,8 @@
 
   /* --- AUTH SCREEN --- */
   #auth-screen {
-    flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px;
+    position: fixed; inset: 0; overflow-y: auto;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
   }
   .auth-card {
     background: var(--panel); border: 2px solid var(--accent); border-radius: 12px;
@@ -151,10 +156,13 @@
   .btn-sec:hover { border-color: var(--accent); color: var(--accent); }
   .auth-error { color: var(--red); font-size: 0.85rem; margin-top: 10px; text-align: center; min-height: 20px; }
 
-  /* --- MAIN GAME LAYOUT --- */
-  #game-screen { display: none; flex-direction: column; position: fixed; inset: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+  /* --- MAIN GAME LAYOUT (100% FIGÉ DANS LA FENÊTRE) --- */
+  #game-screen {
+    display: none; flex-direction: column; position: fixed; inset: 0;
+    width: 100vw; height: 100vh; height: 100dvh; overflow: hidden;
+  }
   .topbar {
-    position: sticky; top: 0; z-index: 100; flex-shrink: 0;
+    flex: 0 0 auto; z-index: 100;
     background: #091020; border-bottom: 2px solid var(--panel-border);
     padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.5);
@@ -166,66 +174,87 @@
   .hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
   .workspace {
-    flex: 1; display: grid; grid-template-columns: 1fr 340px; grid-template-rows: minmax(0, 1fr); gap: 12px;
-    padding: 12px; min-height: 0; overflow: hidden; max-width: 1460px; width: 100%; margin: 0 auto;
+    flex: 1 1 0; min-height: 0; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) 370px; grid-template-rows: minmax(0, 1fr); gap: 12px;
+    padding: 10px 12px; max-width: 1520px; width: 100%; margin: 0 auto;
   }
   @media (max-width: 960px) {
-    .workspace { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 260px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 300px; }
   }
 
-  /* --- TERMINAL --- */
+  /* --- TERMINAL (TITRE + PIXEL ART + INPUT FIGÉS, SEUL #term-output DÉROULE) --- */
   .terminal-wrap {
+    height: 100%; max-height: 100%; min-height: 0;
     display: flex; flex-direction: column; background: var(--term-bg);
     border: 2px solid var(--panel-border); border-radius: 10px; overflow: hidden;
-    box-shadow: 0 0 30px rgba(0,0,0,0.6); min-height: 0;
+    box-shadow: 0 0 30px rgba(0,0,0,0.6);
   }
   .term-titlebar {
+    flex: 0 0 auto;
     background: #111c33; padding: 6px 12px; display: flex; justify-content: space-between;
     align-items: center; font-size: 0.8rem; color: var(--accent); border-bottom: 1px solid var(--panel-border);
   }
+  /* --- LARGE HERO PIXEL-ART VIEWPORT --- */
   .scene-banner {
-    background: linear-gradient(90deg, rgba(12,22,44,0.98), rgba(5,9,18,0.98));
-    border-bottom: 1px solid var(--panel-border); padding: 8px 14px;
-    display: flex; align-items: center; gap: 14px; min-height: 118px; flex-shrink: 0;
+    position: relative; width: 100%; height: 220px; max-height: 28vh; flex-shrink: 0;
+    background: #02040a; border-bottom: 2px solid var(--panel-border); overflow: hidden;
+    transition: height 0.2s ease;
   }
+  .scene-banner.compact { height: 110px; max-height: 15vh; }
   #scene-canvas {
-    width: 240px; height: 100px; flex-shrink: 0;
+    width: 100%; height: 100%; display: block;
     image-rendering: pixelated; image-rendering: crisp-edges;
-    border: 2px solid var(--panel-border); border-radius: 7px;
-    background: #02040a; box-shadow: 0 0 14px rgba(0,0,0,0.7);
+    background: #02040a;
   }
-  @media (max-width: 640px) {
-    #scene-canvas { width: 144px; height: 60px; }
-    .scene-banner { min-height: 76px; }
+  .scene-overlay {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, rgba(2,5,14,0) 0%, rgba(2,5,14,0.82) 38%, rgba(2,5,14,0.95) 100%);
+    padding: 16px 12px 7px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+    pointer-events: none;
   }
   .scene-info { min-width: 0; flex: 1; }
-  .scene-info h2 { font-size: 1rem; color: var(--accent2); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .scene-info p { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+  .scene-info h2 { font-size: 0.96rem; color: #facc15; text-shadow: 0 1px 4px #000; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .scene-info p { font-size: 0.76rem; color: #cbd5e1; text-shadow: 0 1px 3px #000; margin-top: 2px; }
   .scene-loc-tag {
-    display: inline-block; margin-top: 5px; font-size: 0.72rem; color: var(--accent);
-    background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.3);
-    padding: 2px 7px; border-radius: 4px;
+    flex-shrink: 0; font-size: 0.72rem; color: #7dd3fc;
+    background: rgba(6,14,30,0.85); border: 1px solid rgba(56,189,248,0.45);
+    padding: 3px 8px; border-radius: 4px;
   }
+  .btn-scene-toggle {
+    position: absolute; top: 6px; right: 8px; z-index: 4;
+    background: rgba(6,14,30,0.78); color: #94a3b8; border: 1px solid var(--panel-border);
+    padding: 2px 7px; border-radius: 4px; font-family: inherit; font-size: 0.68rem; cursor: pointer;
+  }
+  .btn-scene-toggle:hover { color: #38bdf8; border-color: #38bdf8; }
 
-  /* Black Fog-of-War Galaxy Map */
-  .fog-map-wrap {
-    background: #020307; border: 2px solid #16233d; border-radius: 8px;
-    padding: 6px; margin-bottom: 8px; position: relative;
+  /* --- SPLIT RIGHT COLUMN: TOP TABS + PERMANENT BLACK FOG MAP --- */
+  .side-column {
+    height: 100%; max-height: 100%; min-height: 0;
+    display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+  }
+  .permanent-map-panel {
+    flex: 1 1 56%; min-height: 0; display: flex; flex-direction: column;
+    background: #020307; border: 2px solid var(--panel-border); border-radius: 10px; overflow: hidden;
+    box-shadow: 0 0 24px rgba(0,0,0,0.65);
+  }
+  .perm-map-header {
+    background: #091020; padding: 6px 10px; border-bottom: 1px solid var(--panel-border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.76rem; font-weight: bold; color: var(--accent); flex-shrink: 0;
+  }
+  .perm-map-body {
+    flex: 1; min-height: 0; background: #020307; padding: 4px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
   #galaxy-map-canvas {
-    width: 100%; height: auto; display: block;
+    width: 100%; height: 100%; object-fit: contain; display: block;
     image-rendering: pixelated; image-rendering: crisp-edges;
-    background: #020307; border-radius: 5px; cursor: pointer;
+    background: #020307;
   }
-  .fog-map-legend {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.7rem; color: var(--muted); margin-top: 5px; padding: 0 2px;
-  }
-  .fog-sub-list {
-    margin-top: 6px; display: flex; flex-direction: column; gap: 5px;
-  }
+  .fog-sub-list { display: flex; flex-direction: column; gap: 5px; }
   #term-output {
-    flex: 1; min-height: 0; padding: 12px 14px; overflow-y: auto; font-size: 0.9rem; line-height: 1.45;
+    flex: 1 1 0; min-height: 0; padding: 12px 14px; overflow-y: auto; overscroll-behavior: contain;
+    font-size: 0.9rem; line-height: 1.45;
     white-space: pre-wrap; word-break: break-word; position: relative; scroll-behavior: auto;
   }
   .ink-overlay {
@@ -235,27 +264,31 @@
     pointer-events: none;
   }
   .term-input-row {
+    flex: 0 0 auto; z-index: 10;
     display: flex; align-items: center; padding: 10px 14px; background: #070d1a;
-    border-top: 1px solid var(--panel-border); gap: 8px;
+    border-top: 2px solid var(--panel-border); gap: 8px;
   }
-  #prompt-label { color: var(--green); font-weight: bold; white-space: nowrap; font-size: 0.9rem; }
+  #prompt-label {
+    color: var(--green); font-weight: bold; white-space: nowrap; font-size: 0.9rem;
+    max-width: 48%; overflow: hidden; text-overflow: ellipsis;
+  }
   #cmd-input {
-    flex: 1; background: transparent; border: none; color: #fff; font-family: inherit;
+    flex: 1 1 0; min-width: 0; background: transparent; border: none; color: #fff; font-family: inherit;
     font-size: 0.95rem; outline: none;
   }
 
   /* --- SIDE PANEL --- */
   .side-panel {
-    display: flex; flex-direction: column; background: var(--panel);
-    border: 2px solid var(--panel-border); border-radius: 10px; overflow: hidden; min-height: 0;
+    flex: 0 0 44%; min-height: 0; display: flex; flex-direction: column; background: var(--panel);
+    border: 2px solid var(--panel-border); border-radius: 10px; overflow: hidden;
   }
-  .side-tabs { display: flex; border-bottom: 1px solid var(--panel-border); }
+  .side-tabs { flex: 0 0 auto; display: flex; border-bottom: 1px solid var(--panel-border); }
   .side-tab {
     flex: 1; padding: 9px 6px; background: #091020; border: none; color: var(--muted);
     font-family: inherit; font-size: 0.78rem; font-weight: bold; cursor: pointer;
   }
   .side-tab.active { background: var(--panel); color: var(--accent); border-bottom: 2px solid var(--accent); }
-  .side-content { flex: 1; overflow-y: auto; padding: 12px; font-size: 0.82rem; }
+  .side-content { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; font-size: 0.82rem; }
   .hidden { display: none !important; }
 
   /* Map nodes */
@@ -294,16 +327,22 @@
   .c-muted { color: #94a3b8; }
   .c-bold { font-weight: bold; }
   .dialog-box {
-    border: 1px solid var(--accent); background: rgba(56,189,248,0.08);
-    padding: 8px 10px; border-radius: 6px; margin: 6px 0;
+    border: 1px solid #38bdf8; border-left: 5px solid #38bdf8;
+    background: #0a1f3a; color: #e0f2fe;
+    padding: 9px 12px; border-radius: 6px; margin: 7px 0;
+    box-shadow: 0 2px 10px rgba(56,189,248,0.14);
   }
   .mission-box {
-    border-left: 4px solid #f59e0b; background: rgba(245,158,11,0.12);
-    color: #fef08a; padding: 10px 12px; border-radius: 6px; margin: 8px 0;
+    border: 1px solid #f59e0b; border-left: 6px solid #fbbf24;
+    background: #2b1903; color: #fde047;
+    padding: 11px 14px; border-radius: 6px; margin: 8px 0;
+    box-shadow: 0 2px 14px rgba(245,158,11,0.22);
   }
   .help-box {
-    border-left: 4px solid #4ade80; background: rgba(74,222,128,0.08);
-    color: #bbf7d0; padding: 10px 12px; border-radius: 6px; margin: 8px 0;
+    border: 1px solid #10b981; border-left: 6px solid #34d399;
+    background: #05261a; color: #6ee7b7;
+    padding: 11px 14px; border-radius: 6px; margin: 8px 0;
+    box-shadow: 0 2px 14px rgba(16,185,129,0.22);
   }
 
   /* Test Formatif Modal */
@@ -460,14 +499,17 @@
     <!-- Terminal -->
     <div class="terminal-wrap">
       <div class="term-titlebar">
-        <span>Terminal AuralisOS — C:\Galaxie_Auralis</span>
+        <span>Terminal AuralisOS v16 — C:\Galaxie_Auralis</span>
         <span style="color:var(--muted)">Tab : compléter | ↑↓ : historique | help : manuel</span>
       </div>
-      <div class="scene-banner">
+      <div class="scene-banner" id="scene-banner">
+        <button class="btn-scene-toggle" id="btn-scene-toggle" onclick="toggleSceneSize()">▲ Réduire</button>
         <canvas id="scene-canvas" width="240" height="100"></canvas>
-        <div class="scene-info">
-          <h2 id="scene-title">Station Auralis</h2>
-          <p id="scene-desc">Hub central de la Galaxie Auralis.</p>
+        <div class="scene-overlay">
+          <div class="scene-info">
+            <h2 id="scene-title">Station Auralis</h2>
+            <p id="scene-desc">Hub central de la Galaxie Auralis.</p>
+          </div>
           <div class="scene-loc-tag" id="scene-folder-tag">📁 C:\Galaxie_Auralis</div>
         </div>
       </div>
@@ -478,21 +520,33 @@
       </div>
     </div>
 
-    <!-- Side Panel -->
-    <div class="side-panel">
-      <div class="side-tabs">
-        <button class="side-tab active" id="stab-map" onclick="switchSideTab('map')">CARTE</button>
-        <button class="side-tab" id="stab-cards" onclick="switchSideTab('cards')">CARTES</button>
-        <button class="side-tab" id="stab-notes" onclick="switchSideTab('notes')">NOTES</button>
-        <button class="side-tab" id="stab-inv" onclick="switchSideTab('inv')">EQUIP.</button>
+    <!-- Right Column: Compact Tabs (Top) + Permanent Black Fog-of-War Map (Bottom) -->
+    <div class="side-column">
+      <div class="side-panel">
+        <div class="side-tabs">
+          <button class="side-tab active" id="stab-cards" onclick="switchSideTab('cards')">CARTES</button>
+          <button class="side-tab" id="stab-notes" onclick="switchSideTab('notes')">NOTES</button>
+          <button class="side-tab" id="stab-inv" onclick="switchSideTab('inv')">EQUIP.</button>
+          <button class="side-tab" id="stab-shiny" onclick="switchSideTab('shiny')">★ SHINY</button>
+        </div>
+        <div class="side-content" id="scontent-cards"></div>
+        <div class="side-content hidden" id="scontent-notes">
+          <p class="c-muted" style="margin-bottom:6px;font-size:0.75rem;">Note ici tes codes et indices (sauvegarde auto) :</p>
+          <textarea id="notes-area" style="min-height:140px;" placeholder="Ex: Indice Bunker Secteur 1 -> ..."></textarea>
+        </div>
+        <div class="side-content hidden" id="scontent-inv"></div>
+        <div class="side-content hidden" id="scontent-shiny"></div>
       </div>
-      <div class="side-content" id="scontent-map"></div>
-      <div class="side-content hidden" id="scontent-cards"></div>
-      <div class="side-content hidden" id="scontent-notes">
-        <p class="c-muted" style="margin-bottom:8px;">Note ici tes codes et indices trouvés dans les autres secteurs (sauvegarde automatique) :</p>
-        <textarea id="notes-area" placeholder="Ex: Indice Bunker Secteur 1 -> ..."></textarea>
+
+      <div class="permanent-map-panel">
+        <div class="perm-map-header">
+          <span>🗺️ CARTE GALACTIQUE (BROUILLARD)</span>
+          <span id="map-counter" style="color:#facc15;">1/14 zones</span>
+        </div>
+        <div class="perm-map-body">
+          <canvas id="galaxy-map-canvas" width="330" height="310"></canvas>
+        </div>
       </div>
-      <div class="side-content hidden" id="scontent-inv"></div>
     </div>
   </div>
 </div>
@@ -1418,21 +1472,29 @@ function startSceneAnimator() {
 // 1C. BLACK FOG-OF-WAR BIOME MAP (AVEC LES SPRITES ORIGINAUX DES ZONES !)
 // ============================================================================
 const MAP_NODES = [
-  { id:'Station_Auralis',  label:'Boutique',   x:46,  y:44,  sprite:'station',  ring:'#38bdf8', links:['Hub'] },
-  { id:'Hub',              label:'Hub',        x:148, y:44,  sprite:'cosmo',    ring:'#38bdf8', links:['Station_Auralis','Chambre_Forte','Secteur_01_Orbite','Secteur_02_Canyon'] },
-  { id:'Chambre_Forte',    label:'Trésor',     x:250, y:44,  sprite:'tresor',   ring:'#facc15', links:['Hub'] },
-  { id:'Secteur_01_Orbite',label:'S1 Orbite',  x:72,  y:108, sprite:'drone',    ring:'#38bdf8', links:['Hub','Secteur_02_Canyon'] },
-  { id:'Secteur_02_Canyon',label:'S2 Canyon',  x:220, y:108, sprite:'canyon',   ring:'#fb923c', links:['Hub','Secteur_01_Orbite','Secteur_03_Dunes'] },
-  { id:'Secteur_03_Dunes', label:'S3 Dunes',   x:240, y:172, sprite:'pyramide', ring:'#facc15', links:['Secteur_02_Canyon','Secteur_04_Foret'] },
-  { id:'Secteur_04_Foret', label:'S4 Forêt',   x:128, y:172, sprite:'foret',    ring:'#4ade80', links:['Secteur_03_Dunes','Secteur_05_Citadelle'] },
-  { id:'Secteur_05_Citadelle', label:'S5 Citad.', x:48, y:236, sprite:'kryx',   ring:'#c084fc', links:['Secteur_04_Foret','Secteur_06_Ocean'] },
-  { id:'Secteur_06_Ocean', label:'S6 Océan',   x:148, y:236, sprite:'calmar',   ring:'#e879f9', links:['Secteur_05_Citadelle','Secteur_07_Station_Fantome'] },
-  { id:'Secteur_07_Station_Fantome', label:'S7 Fantôme', x:248, y:236, sprite:'spectre', ring:'#67e8f9', links:['Secteur_06_Ocean','Secteur_08_Glaciers'] },
-  { id:'Secteur_08_Glaciers', label:'S8 Glace', x:224, y:302, sprite:'glacier', ring:'#7dd3fc', links:['Secteur_07_Station_Fantome','Secteur_09_Flotte'] },
-  { id:'Secteur_09_Flotte', label:'S9 Flotte', x:128, y:302, sprite:'flotte',   ring:'#f87171', links:['Secteur_08_Glaciers','Secteur_10_Citadelle_Noire'] },
-  { id:'Secteur_10_Citadelle_Noire', label:'S10 Kryx', x:46, y:302, sprite:'kryx', ring:'#ef4444', links:['Secteur_09_Flotte'] },
-  { id:'Voie_Astrale',     label:'★ Astrale',  x:148, y:352, sprite:'lyra',     ring:'#fde047', links:['Hub'] }
+  { id:'Station_Auralis',            label:'Boutique',   x:54,  y:36,  sprite:'station',  ring:'#38bdf8', links:['Hub'] },
+  { id:'Hub',                        label:'Hub',        x:165, y:36,  sprite:'cosmo',    ring:'#38bdf8', links:['Station_Auralis','Chambre_Forte','Secteur_01_Orbite','Secteur_02_Canyon'] },
+  { id:'Chambre_Forte',              label:'Trésor',     x:276, y:36,  sprite:'tresor',   ring:'#facc15', links:['Hub'] },
+  { id:'Secteur_01_Orbite',          label:'S1 Orbite',  x:86,  y:94,  sprite:'drone',    ring:'#38bdf8', links:['Hub','Secteur_02_Canyon'] },
+  { id:'Secteur_02_Canyon',          label:'S2 Canyon',  x:244, y:94,  sprite:'canyon',   ring:'#fb923c', links:['Hub','Secteur_01_Orbite','Secteur_03_Dunes'] },
+  { id:'Secteur_03_Dunes',           label:'S3 Dunes',   x:268, y:152, sprite:'pyramide', ring:'#facc15', links:['Secteur_02_Canyon','Secteur_04_Foret'] },
+  { id:'Secteur_04_Foret',           label:'S4 Forêt',   x:146, y:152, sprite:'foret',    ring:'#4ade80', links:['Secteur_03_Dunes','Secteur_05_Citadelle'] },
+  { id:'Secteur_05_Citadelle',       label:'S5 Citad.',  x:52,  y:206, sprite:'kryx',     ring:'#c084fc', links:['Secteur_04_Foret','Secteur_06_Ocean'] },
+  { id:'Secteur_06_Ocean',           label:'S6 Océan',   x:165, y:210, sprite:'calmar',   ring:'#e879f9', links:['Secteur_05_Citadelle','Secteur_07_Station_Fantome'] },
+  { id:'Secteur_07_Station_Fantome', label:'S7 Fantôme', x:276, y:210, sprite:'spectre',  ring:'#67e8f9', links:['Secteur_06_Ocean','Secteur_08_Glaciers'] },
+  { id:'Secteur_08_Glaciers',        label:'S8 Glace',   x:256, y:268, sprite:'glacier',  ring:'#7dd3fc', links:['Secteur_07_Station_Fantome','Secteur_09_Flotte'] },
+  { id:'Secteur_09_Flotte',          label:'S9 Flotte',  x:152, y:268, sprite:'flotte',   ring:'#f87171', links:['Secteur_08_Glaciers','Secteur_10_Citadelle_Noire'] },
+  { id:'Secteur_10_Citadelle_Noire', label:'S10 Kryx',   x:52,  y:268, sprite:'kryx',     ring:'#ef4444', links:['Secteur_09_Flotte'] },
+  { id:'Voie_Astrale',               label:'★ Astrale',  x:208, y:152, sprite:'lyra',     ring:'#fde047', links:['Hub'] }
 ];
+
+function toggleSceneSize() {
+  const b = document.getElementById('scene-banner');
+  const btn = document.getElementById('btn-scene-toggle');
+  if (!b || !btn) return;
+  const isCompact = b.classList.toggle('compact');
+  btn.textContent = isCompact ? '▼ Agrandir' : '▲ Réduire';
+}
 
 function drawBiomeMiniTile(ctx, node, cx, cy) {
   // Glowing dark medallion backing + original beloved zone SPRITE!
@@ -1454,19 +1516,38 @@ function renderGalaxyFogMap() {
   const cv = document.getElementById('galaxy-map-canvas');
   if (!cv || !state) return;
   const ctx = cv.getContext('2d');
-  const W = cv.width, H = cv.height; // 296 x 380
+  const W = cv.width, H = cv.height; // 330 x 310
   const visited = state.visited || ['Hub'];
   const curTop = state.path[0] || 'Hub';
 
-  // 1. PURE BLACK FOG OF WAR
-  ctx.fillStyle = '#020307';
+  // 1. PURE BLACK FOG OF WAR + subtle radar grid
+  ctx.fillStyle = '#010205';
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#070d1a';
-  for (let x = 0; x < W; x += 24) ctx.fillRect(x, 0, 1, H);
-  for (let y = 0; y < H; y += 24) ctx.fillRect(0, y, W, 1);
+  ctx.fillStyle = '#070e1c';
+  for (let x = 0; x < W; x += 22) ctx.fillRect(x, 0, 1, H);
+  for (let y = 0; y < H; y += 22) ctx.fillRect(0, y, W, 1);
 
-  // 2. Hyper-lanes between discovered zones only
-  ctx.strokeStyle = '#1e3a5f';
+  // Faint radar rings centered on Hub
+  ctx.strokeStyle = 'rgba(30, 58, 95, 0.25)';
+  ctx.lineWidth = 1;
+  [55, 115, 175].forEach(r => {
+    ctx.beginPath(); ctx.arc(165, 150, r, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  // 2. Soft circular fog-lift halos around discovered zones
+  for (const n of MAP_NODES) {
+    if (!visited.includes(n.id)) continue;
+    const grad = ctx.createRadialGradient(n.x, n.y, 6, n.x, n.y, 38);
+    grad.addColorStop(0, 'rgba(30, 58, 108, 0.65)');
+    grad.addColorStop(0.6, 'rgba(12, 24, 48, 0.35)');
+    grad.addColorStop(1, 'rgba(1, 2, 5, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(n.x, n.y, 38, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 3. Hyper-lanes between discovered zones only
+  ctx.strokeStyle = '#38bdf8';
+  ctx.globalAlpha = 0.45;
   ctx.lineWidth = 2;
   ctx.setLineDash([4, 4]);
   for (const n of MAP_NODES) {
@@ -1480,17 +1561,14 @@ function renderGalaxyFogMap() {
     }
   }
   ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
 
-  // 3. Discovered Zone Medallions (Original Sprites!)
+  // 4. Discovered Zone Medallions (Original Sprites!)
   ctx.font = 'bold 9px Consolas, monospace';
   ctx.textAlign = 'center';
 
   for (const n of MAP_NODES) {
-    if (!visited.includes(n.id)) continue;
-    // Soft lift of black fog around discovered zone
-    ctx.fillStyle = 'rgba(14, 26, 52, 0.78)';
-    ctx.fillRect(n.x - 22, n.y - 20, 44, 42);
-
+    if (!visited.includes(n.id)) continue; // Stays pitch black until visited with `cd`!
     drawBiomeMiniTile(ctx, n, n.x, n.y);
 
     const sid = sectorIdFromTop(n.id);
@@ -1506,8 +1584,8 @@ function renderGalaxyFogMap() {
       ctx.strokeRect(n.x - 18, n.y - 18, 36, 36);
     }
 
-    ctx.fillStyle = (curTop === n.id) ? '#fef08a' : '#cbd5e1';
-    ctx.fillText(n.label, n.x, n.y + 25);
+    ctx.fillStyle = (curTop === n.id) ? '#fef08a' : '#e2e8f0';
+    ctx.fillText(n.label, n.x, n.y + 24);
   }
 }
 
@@ -2764,6 +2842,7 @@ function launchGame() {
   printDialog("BOT-7", `Bienvenue à bord, Cadet ${state.fname} ! Tape 'dir' pour observer les environs, 'type Mission.txt' pour lire ton objectif actuel, ou 'help' pour le manuel CMD.`);
 
   updateAllUI();
+  requestAnimationFrame(() => { renderFolderScene(); renderGalaxyFogMap(); });
   startMusicLoop();
   document.getElementById('cmd-input').focus();
 }
@@ -2893,7 +2972,7 @@ function printDialog(speaker, text) {
 }
 
 function switchSideTab(tab) {
-  ['map','cards','notes','inv'].forEach(t => {
+  ['cards','notes','inv','shiny'].forEach(t => {
     document.getElementById('stab-'+t).classList.toggle('active', t === tab);
     document.getElementById('scontent-'+t).classList.toggle('hidden', t !== tab);
   });
@@ -2980,16 +3059,12 @@ function updateAllUI() {
   ];
   const visited = state.visited || ['Hub'];
   const discoveredZonesCount = MAP_NODES.filter(n => visited.includes(n.id)).length;
-  let mapHTML = `<div class="fog-map-wrap">
-    <canvas id="galaxy-map-canvas" width="296" height="380"></canvas>
-    <div class="fog-map-legend">
-      <span>Carte Noire : <b class="c-cyan">${discoveredZonesCount}/${MAP_NODES.length}</b> zones</span>
-      <span>Explore avec <b>cd</b></span>
-    </div>
-  </div>`;
+  const mcEl = document.getElementById('map-counter');
+  if (mcEl) mcEl.textContent = `${discoveredZonesCount}/${MAP_NODES.length} zones`;
+  renderGalaxyFogMap();
 
-  // Compact list of discovered sectors below the black map (for Défi Shiny replay!)
-  mapHTML += `<div class="map-act-title">ZONES DÉCOUVERTES (DÉFI SHINY)</div><div class="fog-sub-list">`;
+  // Render Défi Shiny tab (replay discovered sectors with 0 errors for Shiny card)
+  let shinyHTML = `<p class="c-muted" style="font-size:0.74rem;margin-bottom:8px;">Rejoue un secteur terminé avec <b>0 erreur</b> et <b>0 vie perdue</b> pour obtenir sa carte SHINY (+50 cr) :</p><div class="fog-sub-list">`;
   for (const s of sectors) {
     if (!visited.includes(s.id) && s.id !== 'Hub') continue;
     const isCur = (top === s.id) || (s.id === 'Hub' && (top === 'Hub' || top === 'Station_Auralis'));
@@ -2999,12 +3074,11 @@ function updateAllUI() {
     const hasShiny = state.cards && state.cards[sid] && state.cards[sid].shiny;
     const replayBtn = (s.done && s.id !== 'Hub' && !hasShiny)
       ? `<button class="btn-replay" onclick="replaySector('${s.id}')" title="Rejouer pour la carte Shiny (0 erreur, 0 vie perdue)">★ Shiny</button>`
-      : (hasShiny ? `<span style="color:#facc15;font-size:0.75rem;">★</span>` : '');
-    mapHTML += `<div class="map-node ${cls}"><span>${icon} ${s.label}</span>${replayBtn}</div>`;
+      : (hasShiny ? `<span style="color:#facc15;font-size:0.75rem;">★ SHINY</span>` : '');
+    shinyHTML += `<div class="map-node ${cls}"><span>${icon} ${s.label}</span>${replayBtn}</div>`;
   }
-  mapHTML += `</div>`;
-  document.getElementById('scontent-map').innerHTML = mapHTML;
-  renderGalaxyFogMap();
+  shinyHTML += `</div>`;
+  document.getElementById('scontent-shiny').innerHTML = shinyHTML;
 
   let invHTML = `<div class="map-act-title">MODULES & CLÉS</div>`;
   invHTML += state.inventory.length
@@ -3127,7 +3201,7 @@ function cmdHelp(args) {
   mkdir     Créer un dossier (alias: md)
   rmdir     Supprimer un dossier vide (alias: rd)
   copy      Copier un fichier vers un dossier (utile aussi à la boutique !)
-  move      Déplacer un fichier / ramasser un objet dans 'Sac' (ex: move objet ..\Sac)
+  move      Déplacer un fichier / ramasser un objet dans 'Sac' (ex: move objet ..\\Sac)
   ren       Renommer un fichier (alias: rename)
   find      Chercher ou compter un mot dans un fichier (alias: findstr)
   echo      Écrire dans un fichier (>, >>) ou créer un fichier vide (echo.)
@@ -3311,7 +3385,7 @@ function cmdType(args) {
     sfx('err'); return printLine("Fichier introuvable.", "c-red");
   }
 
-  if (item.kind === 'mission') {
+  if (item.kind === 'mission' || real.toLowerCase() === 'mission.txt') {
     const out = document.getElementById('term-output');
     const box = document.createElement('div');
     box.className = 'mission-box';
