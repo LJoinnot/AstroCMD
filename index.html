@@ -243,13 +243,13 @@
     font-size: 0.76rem; font-weight: bold; color: var(--accent); flex-shrink: 0;
   }
   .perm-map-body {
-    flex: 1; min-height: 0; background: #020307; padding: 4px;
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    flex: 1 1 0; min-height: 0; background: #02040a; padding: 4px;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
   }
   #galaxy-map-canvas {
-    width: 100%; height: 100%; object-fit: contain; display: block;
+    width: 100%; height: auto; display: block;
     image-rendering: pixelated; image-rendering: crisp-edges;
-    background: #020307;
+    background: #02040a;
   }
   .fog-sub-list { display: flex; flex-direction: column; gap: 5px; }
   #term-output {
@@ -499,7 +499,7 @@
     <!-- Terminal -->
     <div class="terminal-wrap">
       <div class="term-titlebar">
-        <span>Terminal AuralisOS v18 — C:\Galaxie_Auralis</span>
+        <span>Terminal AuralisOS v22 — C:\Galaxie_Auralis</span>
         <span style="color:var(--muted)">Tab : compléter | ↑↓ : historique | help : manuel</span>
       </div>
       <div class="scene-banner" id="scene-banner">
@@ -540,7 +540,7 @@
 
       <div class="permanent-map-panel">
         <div class="perm-map-header">
-          <span>🗺️ CARTE GALACTIQUE (BROUILLARD)</span>
+          <span>🌳 ARBRE DU MONDE (TREE)</span>
           <span id="map-counter" style="color:#facc15;">1/14 zones</span>
         </div>
         <div class="perm-map-body">
@@ -1507,24 +1507,31 @@ function startSceneAnimator() {
 }
 
 // ============================================================================
-// 1C. BLACK FOG-OF-WAR BIOME MAP (AVEC LES SPRITES ORIGINAUX DES ZONES !)
+// 1C. MARIO-STYLE OVERWORLD TREE MAP (ARBORESCENCE CMD + COSMO ANIMÉ)
 // ============================================================================
 const MAP_NODES = [
-  { id:'Station_Auralis',            label:'Boutique',   x:54,  y:36,  sprite:'station',  ring:'#38bdf8', links:['Hub'] },
-  { id:'Hub',                        label:'Hub',        x:165, y:36,  sprite:'cosmo',    ring:'#38bdf8', links:['Station_Auralis','Chambre_Forte','Secteur_01_Orbite','Secteur_02_Canyon'] },
-  { id:'Chambre_Forte',              label:'Trésor',     x:276, y:36,  sprite:'tresor',   ring:'#facc15', links:['Hub'] },
-  { id:'Secteur_01_Orbite',          label:'S1 Orbite',  x:86,  y:94,  sprite:'drone',    ring:'#38bdf8', links:['Hub','Secteur_02_Canyon'] },
-  { id:'Secteur_02_Canyon',          label:'S2 Canyon',  x:244, y:94,  sprite:'canyon',   ring:'#fb923c', links:['Hub','Secteur_01_Orbite','Secteur_03_Dunes'] },
-  { id:'Secteur_03_Dunes',           label:'S3 Dunes',   x:268, y:152, sprite:'pyramide', ring:'#facc15', links:['Secteur_02_Canyon','Secteur_04_Foret'] },
-  { id:'Secteur_04_Foret',           label:'S4 Forêt',   x:146, y:152, sprite:'foret',    ring:'#4ade80', links:['Secteur_03_Dunes','Secteur_05_Citadelle'] },
-  { id:'Secteur_05_Citadelle',       label:'S5 Citad.',  x:52,  y:206, sprite:'kryx',     ring:'#c084fc', links:['Secteur_04_Foret','Secteur_06_Ocean'] },
-  { id:'Secteur_06_Ocean',           label:'S6 Océan',   x:165, y:210, sprite:'calmar',   ring:'#e879f9', links:['Secteur_05_Citadelle','Secteur_07_Station_Fantome'] },
-  { id:'Secteur_07_Station_Fantome', label:'S7 Fantôme', x:276, y:210, sprite:'spectre',  ring:'#67e8f9', links:['Secteur_06_Ocean','Secteur_08_Glaciers'] },
-  { id:'Secteur_08_Glaciers',        label:'S8 Glace',   x:256, y:268, sprite:'glacier',  ring:'#7dd3fc', links:['Secteur_07_Station_Fantome','Secteur_09_Flotte'] },
-  { id:'Secteur_09_Flotte',          label:'S9 Flotte',  x:152, y:268, sprite:'flotte',   ring:'#f87171', links:['Secteur_08_Glaciers','Secteur_10_Citadelle_Noire'] },
-  { id:'Secteur_10_Citadelle_Noire', label:'S10 Kryx',   x:52,  y:268, sprite:'kryx',     ring:'#ef4444', links:['Secteur_09_Flotte'] },
-  { id:'Voie_Astrale',               label:'★ Astrale',  x:208, y:152, sprite:'lyra',     ring:'#fde047', links:['Hub'] }
+  { id:'Hub',                        label:'Galaxie_Auralis', sprite:'cosmo',    biome:'#172554', rim:'#38bdf8' },
+  { id:'Sac',                        label:'Sac',             sprite:'tresor',   biome:'#1e293b', rim:'#f59e0b' },
+  { id:'Station_Auralis',            label:'Station_Auralis', sprite:'station',  biome:'#1e3a8a', rim:'#38bdf8' },
+  { id:'Chambre_Forte',              label:'Chambre_Forte',   sprite:'tresor',   biome:'#713f12', rim:'#facc15' },
+  { id:'Secteur_01_Orbite',          label:'Secteur_01_Orbite', sprite:'drone',  biome:'#0c4a6e', rim:'#38bdf8' },
+  { id:'Secteur_02_Canyon',          label:'Secteur_02_Canyon', sprite:'canyon', biome:'#7c2d12', rim:'#fb923c' },
+  { id:'Secteur_03_Dunes',           label:'Secteur_03_Dunes', sprite:'pyramide',biome:'#92400e', rim:'#facc15' },
+  { id:'Secteur_04_Foret',           label:'Secteur_04_Foret', sprite:'foret',   biome:'#14532d', rim:'#4ade80' },
+  { id:'Secteur_05_Citadelle',       label:'Secteur_05_Citadelle', sprite:'kryx',biome:'#4c1d95', rim:'#c084fc' },
+  { id:'Secteur_06_Ocean',           label:'Secteur_06_Ocean', sprite:'calmar',  biome:'#581c87', rim:'#e879f9' },
+  { id:'Secteur_07_Station_Fantome', label:'Secteur_07_Fantome', sprite:'spectre',biome:'#164e63', rim:'#67e8f9' },
+  { id:'Secteur_08_Glaciers',        label:'Secteur_08_Glaciers', sprite:'glacier',biome:'#0369a1', rim:'#bae6fd' },
+  { id:'Secteur_09_Flotte',          label:'Secteur_09_Flotte', sprite:'flotte', biome:'#334155', rim:'#f87171' },
+  { id:'Secteur_10_Citadelle_Noire', label:'Secteur_10_Noire', sprite:'kryx',    biome:'#7f1d1d', rim:'#ef4444' },
+  { id:'Voie_Astrale',               label:'Voie_Astrale ★',  sprite:'lyra',     biome:'#3b0764', rim:'#fde047' }
 ];
+
+const mapAvatar = {
+  curId: '', x: 26, y: 30,
+  waypoints: [], segLengths: [], totalLen: 0,
+  startTime: 0, duration: 480, moving: false, rafId: null
+};
 
 function toggleSceneSize() {
   const b = document.getElementById('scene-banner');
@@ -1534,97 +1541,353 @@ function toggleSceneSize() {
   btn.textContent = isCompact ? '▼ Agrandir' : '▲ Réduire';
 }
 
-function drawBiomeMiniTile(ctx, node, cx, cy) {
-  // Glowing dark medallion backing + original beloved zone SPRITE!
-  ctx.fillStyle = '#091224';
-  ctx.fillRect(cx - 15, cy - 15, 30, 30);
-  ctx.strokeStyle = node.ring;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(cx - 15.5, cy - 15.5, 31, 31);
-
-  const grid = SPRITES[node.sprite] || SPRITES.station;
-  const sw = grid[0].length, sh = grid.length;
-  const scale = (sh > 12) ? 1 : 2;
-  const ox = cx - Math.floor((sw * scale) / 2);
-  const oy = cy - Math.floor((sh * scale) / 2);
-  drawSpriteOnCtx(ctx, grid, ox, oy, scale);
+function isMapNodeDone(id) {
+  if (!state) return false;
+  switch (id) {
+    case 'Secteur_01_Orbite': return state.inventory.includes(_D(SEC.KEY_1));
+    case 'Secteur_02_Canyon': return !!state.flags.s3;
+    case 'Secteur_03_Dunes': return !!state.flags.s4;
+    case 'Secteur_04_Foret': return !!state.flags.s5;
+    case 'Secteur_05_Citadelle': return !!state.flags.act2;
+    case 'Secteur_06_Ocean': return !!state.flags.s7;
+    case 'Secteur_07_Station_Fantome': return !!state.flags.s8;
+    case 'Secteur_08_Glaciers': return !!state.flags.s9;
+    case 'Secteur_09_Flotte': return !!state.flags.s10;
+    case 'Secteur_10_Citadelle_Noire': return !!state.flags.won;
+    case 'Voie_Astrale': return !!state.flags.astral_won;
+    case 'Chambre_Forte': return !!state.flags.tresor_open;
+    default: return false;
+  }
 }
 
-function renderGalaxyFogMap() {
-  const cv = document.getElementById('galaxy-map-canvas');
-  if (!cv || !state) return;
-  const ctx = cv.getContext('2d');
-  const W = cv.width, H = cv.height; // 330 x 310
-  const visited = state.visited || ['Hub'];
-  const curTop = state.path[0] || 'Hub';
+function getTreeSortWeight(name) {
+  const order = [
+    'Sac', 'Station_Auralis', 'Chambre_Forte',
+    'Secteur_01_Orbite', 'Secteur_02_Canyon', 'Secteur_03_Dunes',
+    'Secteur_04_Foret', 'Secteur_05_Citadelle', 'Secteur_06_Ocean',
+    'Secteur_07_Station_Fantome', 'Secteur_08_Glaciers', 'Secteur_09_Flotte',
+    'Secteur_10_Citadelle_Noire', 'Voie_Astrale'
+  ];
+  const idx = order.indexOf(name);
+  return idx === -1 ? 999 : idx;
+}
 
-  // 1. PURE BLACK FOG OF WAR + subtle radar grid
-  ctx.fillStyle = '#010205';
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#070e1c';
-  for (let x = 0; x < W; x += 22) ctx.fillRect(x, 0, 1, H);
-  for (let y = 0; y < H; y += 22) ctx.fillRect(0, y, W, 1);
-
-  // Faint radar rings centered on Hub
-  ctx.strokeStyle = 'rgba(30, 58, 95, 0.25)';
-  ctx.lineWidth = 1;
-  [55, 115, 175].forEach(r => {
-    ctx.beginPath(); ctx.arc(165, 150, r, 0, Math.PI * 2); ctx.stroke();
-  });
-
-  // 2. Soft circular fog-lift halos around discovered zones
-  for (const n of MAP_NODES) {
-    if (!visited.includes(n.id)) continue;
-    const grad = ctx.createRadialGradient(n.x, n.y, 6, n.x, n.y, 38);
-    grad.addColorStop(0, 'rgba(30, 58, 108, 0.65)');
-    grad.addColorStop(0.6, 'rgba(12, 24, 48, 0.35)');
-    grad.addColorStop(1, 'rgba(1, 2, 5, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(n.x, n.y, 38, 0, Math.PI * 2); ctx.fill();
+function buildVisibleTreeNodes() {
+  if (!state || !state.fs) return [];
+  const visitedSet = new Set(state.visited || ['Hub']);
+  // Always ensure current path and all its ancestors are visible
+  for (let i = 1; i <= state.path.length; i++) {
+    visitedSet.add(state.path.slice(0, i).join('\\'));
+  }
+  // Ensure ancestors of any visited sub-folder are also visible
+  for (const v of Array.from(visitedSet)) {
+    if (!v || v === 'Hub') continue;
+    const parts = v.split('\\');
+    for (let i = 1; i < parts.length; i++) {
+      visitedSet.add(parts.slice(0, i).join('\\'));
+    }
   }
 
-  // 3. Hyper-lanes between discovered zones only
-  ctx.strokeStyle = '#38bdf8';
-  ctx.globalAlpha = 0.45;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([4, 4]);
-  for (const n of MAP_NODES) {
-    if (!visited.includes(n.id)) continue;
-    for (const lid of n.links) {
-      if (!visited.includes(lid)) continue;
-      const target = MAP_NODES.find(m => m.id === lid);
-      if (target && n.id < target.id) {
-        ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(target.x, target.y); ctx.stroke();
+  const nodes = [];
+  function walk(dirNode, relPath, name, depth, parentId, topId) {
+    const meta = MAP_NODES.find(m => m.id === (topId || 'Hub')) || MAP_NODES[0];
+    const rowIdx = nodes.length;
+    const x = 26 + depth * 32;
+    const y = 28 + rowIdx * 34;
+    nodes.push({
+      id: relPath,
+      name: depth === 0 ? 'C:\\Galaxie_Auralis' : name,
+      shortName: depth === 0 ? 'Galaxie_Auralis' : name,
+      depth,
+      parentId,
+      topId: topId || 'Hub',
+      x, y,
+      biome: meta.biome,
+      rim: meta.rim,
+      sprite: depth <= 1 ? meta.sprite : null
+    });
+
+    if (!dirNode || !dirNode.children) return;
+    const childDirs = Object.entries(dirNode.children)
+      .filter(([k, v]) => v && v.type === 'dir')
+      .sort((a, b) => {
+        if (depth === 0) {
+          const wa = getTreeSortWeight(a[0]), wb = getTreeSortWeight(b[0]);
+          if (wa !== wb) return wa - wb;
+        }
+        return a[0].localeCompare(b[0]);
+      });
+
+    for (const [cName, cNode] of childDirs) {
+      const cRel = relPath ? (relPath + '\\' + cName) : cName;
+      if (visitedSet.has(cRel)) {
+        walk(cNode, cRel, cName, depth + 1, relPath, depth === 0 ? cName : topId);
       }
     }
   }
-  ctx.setLineDash([]);
-  ctx.globalAlpha = 1;
 
-  // 4. Discovered Zone Medallions (Original Sprites!)
-  ctx.font = 'bold 9px Consolas, monospace';
-  ctx.textAlign = 'center';
+  walk(state.fs, '', 'Galaxie_Auralis', 0, null, 'Hub');
+  return nodes;
+}
 
-  for (const n of MAP_NODES) {
-    if (!visited.includes(n.id)) continue; // Stays pitch black until visited with `cd`!
-    drawBiomeMiniTile(ctx, n, n.x, n.y);
+function computeTreeWaypoints(nodes, fromId, toId) {
+  const byId = {};
+  for (const n of nodes) byId[n.id] = n;
+  const fromNode = byId[fromId] || nodes[0];
+  const toNode = byId[toId] || nodes[0];
+  if (!fromNode || !toNode || fromNode.id === toNode.id) return [{ x: toNode.x, y: toNode.y }];
 
-    const sid = sectorIdFromTop(n.id);
-    const hasShiny = state.cards && state.cards[sid] && state.cards[sid].shiny;
+  // Build ancestor chains from root down to each node
+  const chainOf = (n) => {
+    const arr = [];
+    let cur = n;
+    while (cur) { arr.unshift(cur); cur = cur.parentId !== null ? byId[cur.parentId] : null; }
+    return arr;
+  };
+  const cFrom = chainOf(fromNode);
+  const cTo = chainOf(toNode);
+  let lcaIdx = 0;
+  while (lcaIdx + 1 < cFrom.length && lcaIdx + 1 < cTo.length && cFrom[lcaIdx + 1].id === cTo[lcaIdx + 1].id) {
+    lcaIdx++;
+  }
+
+  const pts = [{ x: fromNode.x, y: fromNode.y }];
+  // Walk UP from fromNode to LCA along orthogonal tree branches
+  for (let i = cFrom.length - 1; i > lcaIdx; i--) {
+    const child = cFrom[i], parent = cFrom[i - 1];
+    pts.push({ x: parent.x, y: child.y });
+    pts.push({ x: parent.x, y: parent.y });
+  }
+  // Walk DOWN from LCA to toNode along orthogonal tree branches
+  for (let i = lcaIdx; i < cTo.length - 1; i++) {
+    const parent = cTo[i], child = cTo[i + 1];
+    pts.push({ x: parent.x, y: child.y });
+    pts.push({ x: child.x, y: child.y });
+  }
+  // Remove consecutive duplicate points
+  return pts.filter((p, idx) => idx === 0 || p.x !== pts[idx - 1].x || p.y !== pts[idx - 1].y);
+}
+
+function scrollMapToY(targetY) {
+  const body = document.querySelector('.perm-map-body');
+  if (!body) return;
+  const desired = Math.max(0, targetY - body.clientHeight * 0.45);
+  body.scrollTo({ top: desired, behavior: 'smooth' });
+}
+
+function animateMapAvatar(now) {
+  const t = Math.min(1, (now - mapAvatar.startTime) / mapAvatar.duration);
+  const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const targetDist = ease * mapAvatar.totalLen;
+
+  let acc = 0;
+  let pos = mapAvatar.waypoints[mapAvatar.waypoints.length - 1] || { x: mapAvatar.x, y: mapAvatar.y };
+  for (let i = 0; i < mapAvatar.segLengths.length; i++) {
+    const segLen = mapAvatar.segLengths[i];
+    if (acc + segLen >= targetDist || i === mapAvatar.segLengths.length - 1) {
+      const localT = segLen > 0 ? Math.min(1, Math.max(0, (targetDist - acc) / segLen)) : 1;
+      const p1 = mapAvatar.waypoints[i], p2 = mapAvatar.waypoints[i + 1];
+      pos = { x: p1.x + (p2.x - p1.x) * localT, y: p1.y + (p2.y - p1.y) * localT };
+      break;
+    }
+    acc += segLen;
+  }
+
+  mapAvatar.x = pos.x;
+  mapAvatar.y = pos.y;
+  const hops = Math.max(2, Math.round(mapAvatar.totalLen / 34));
+  const hop = Math.abs(Math.sin(t * Math.PI * hops)) * 5;
+  drawGalaxyFogMapFrame(hop);
+
+  if (t < 1) {
+    mapAvatar.rafId = requestAnimationFrame(animateMapAvatar);
+  } else {
+    mapAvatar.moving = false;
+    mapAvatar.rafId = null;
+    drawGalaxyFogMapFrame(0);
+  }
+}
+
+function renderGalaxyFogMap() {
+  if (!state) return;
+  const nodes = buildVisibleTreeNodes();
+  if (!nodes.length) return;
+  const curId = state.path.join('\\');
+  const targetNode = nodes.find(n => n.id === curId) || nodes[0];
+
+  if (mapAvatar.curId !== targetNode.id) {
+    const pts = computeTreeWaypoints(nodes, mapAvatar.curId, targetNode.id);
+    mapAvatar.curId = targetNode.id;
+    mapAvatar.waypoints = pts;
+    mapAvatar.segLengths = [];
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      mapAvatar.segLengths.push(len);
+      total += len;
+    }
+    mapAvatar.totalLen = total;
+    mapAvatar.duration = Math.min(820, Math.max(280, total * 3.4));
+    mapAvatar.startTime = performance.now();
+    mapAvatar.moving = total > 1;
+    scrollMapToY(targetNode.y);
+    if (mapAvatar.rafId) cancelAnimationFrame(mapAvatar.rafId);
+    if (mapAvatar.moving) {
+      mapAvatar.rafId = requestAnimationFrame(animateMapAvatar);
+      return;
+    }
+  }
+  if (!mapAvatar.moving) {
+    mapAvatar.x = targetNode.x;
+    mapAvatar.y = targetNode.y;
+    drawGalaxyFogMapFrame(0);
+  }
+}
+
+function drawMarioTreeBranch(ctx, px, py, cx, cy, isActive, isSecret) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // Thick dark outline
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, cy); ctx.lineTo(cx, cy); ctx.stroke();
+
+  // Stepping-stone Mario World tree road
+  ctx.strokeStyle = isActive ? '#38bdf8' : (isSecret ? '#fde047' : '#94a3b8');
+  ctx.lineWidth = isActive ? 3.5 : 2.5;
+  ctx.setLineDash([3, 5]);
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, cy); ctx.lineTo(cx, cy); ctx.stroke();
+  ctx.restore();
+}
+
+function drawMiniFolderIcon(ctx, x, y, rim) {
+  ctx.fillStyle = rim;
+  ctx.fillRect(x, y + 1, 5, 2);
+  ctx.fillRect(x, y + 3, 11, 7);
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.fillRect(x + 1, y + 4, 9, 5);
+}
+
+function drawGalaxyFogMapFrame(hopOffset = 0) {
+  const cv = document.getElementById('galaxy-map-canvas');
+  if (!cv || !state) return;
+  const nodes = buildVisibleTreeNodes();
+  const desiredH = Math.max(290, 26 + nodes.length * 34 + 24);
+  if (cv.height !== desiredH) cv.height = desiredH;
+
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const curId = state.path.join('\\');
+
+  // Active path set (for illuminating the exact CMD path from Root -> Current folder)
+  const activeSet = new Set(['']);
+  for (let i = 1; i <= state.path.length; i++) activeSet.add(state.path.slice(0, i).join('\\'));
+
+  const byId = {};
+  for (const n of nodes) byId[n.id] = n;
+
+  // 1. PITCH-BLACK SPACE FOG OF WAR + subtle twinkling stars
+  ctx.fillStyle = '#02040a';
+  ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < Math.floor(H / 9); i++) {
+    const sx = (i * 67 + 23) % W;
+    const sy = (i * 29 + 11) % H;
+    ctx.fillStyle = ((i + sceneAnimTick) % 5 === 0) ? '#334155' : '#0f172a';
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+
+  // 2. Orthogonal Mario-Style Tree Branches (├── and └──)
+  for (const n of nodes) {
+    if (n.parentId === null) continue;
+    const p = byId[n.parentId];
+    if (!p) continue;
+    const isAct = activeSet.has(n.id) && activeSet.has(p.id);
+    const isSec = n.topId === 'Voie_Astrale';
+    drawMarioTreeBranch(ctx, p.x, p.y, n.x, n.y, isAct, isSec);
+  }
+
+  // 3. Biome Islands + Mario Level Pads + Folder Names
+  ctx.font = 'bold 10px Consolas, monospace';
+  ctx.textAlign = 'left';
+
+  for (const n of nodes) {
+    const isCur = (n.id === curId);
+    const isTop = (n.depth === 1);
+    const isRoot = (n.depth === 0);
+    const done = isTop && isMapNodeDone(n.id);
+    const sid = isTop ? sectorIdFromTop(n.id) : null;
+    const hasShiny = sid && state.cards && state.cards[sid] && state.cards[sid].shiny;
+
+    // Soft biome island pill behind node + label
+    const pillX = n.x - 14;
+    const pillW = Math.max(92, W - pillX - 8);
+    ctx.fillStyle = n.biome;
+    ctx.globalAlpha = isCur ? 0.65 : (n.depth >= 2 ? 0.32 : 0.48);
+    ctx.fillRect(pillX, n.y - 11, pillW, 22);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = isCur ? '#facc15' : n.rim;
+    ctx.lineWidth = isCur ? 1.5 : 0.8;
+    ctx.strokeRect(pillX + 0.5, n.y - 10.5, pillW - 1, 21);
+
+    // Classic Mario Level Pad (oval)
+    const rx = isTop || isRoot ? 9 : 6;
+    const ry = isTop || isRoot ? 5.5 : 4;
+    ctx.fillStyle = '#000000';
+    ctx.beginPath(); ctx.ellipse(n.x, n.y + 2, rx + 1.5, ry + 1, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = isRoot ? '#facc15' : (done ? '#38bdf8' : (n.depth >= 2 ? '#14b8a6' : '#ef4444'));
+    ctx.beginPath(); ctx.ellipse(n.x, n.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = isCur ? '#fef08a' : '#f8fafc';
+    ctx.lineWidth = isCur ? 2 : 1.2;
+    ctx.beginPath(); ctx.ellipse(n.x, n.y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+
+    // Inner bright dot
+    ctx.fillStyle = isRoot || !done ? '#fef08a' : '#bae6fd';
+    ctx.fillRect(n.x - 2, n.y - 1, 4, 2);
+
+    // Folder Name next to the pad
+    const textX = n.x + rx + 7;
+    ctx.fillStyle = '#02040a';
+    ctx.fillText(n.shortName, textX + 1, n.y + 4);
+    ctx.fillStyle = isCur ? '#fef08a' : (n.depth >= 2 ? '#bae6fd' : '#f8fafc');
+    ctx.fillText(n.shortName, textX, n.y + 3);
+
+    // Right-side icon: Zone Sprite (top-level), Mini Folder (sub-folder), Flag / Shiny Star
+    if (isTop && n.sprite && SPRITES[n.sprite]) {
+      drawSpriteOnCtx(ctx, SPRITES[n.sprite], W - 26, n.y - 7, 1);
+    } else if (n.depth >= 2) {
+      drawMiniFolderIcon(ctx, W - 24, n.y - 5, n.rim);
+    }
+
     if (hasShiny) {
       ctx.fillStyle = '#facc15';
-      ctx.fillText('★', n.x + 16, n.y - 11);
+      ctx.fillText('★', W - 40, n.y + 3);
+    } else if (done) {
+      // Mini green Mario victory flag
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(W - 38, n.y - 6, 2, 11);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(W - 36, n.y - 6, 6, 4);
     }
-
-    if (curTop === n.id) {
-      ctx.strokeStyle = (sceneAnimTick % 2 === 0) ? '#38bdf8' : '#facc15';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(n.x - 18, n.y - 18, 36, 36);
-    }
-
-    ctx.fillStyle = (curTop === n.id) ? '#fef08a' : '#e2e8f0';
-    ctx.fillText(n.label, n.x, n.y + 24);
   }
+
+  // 4. ANIMATED COSMO AVATAR (hops along the exact tree branches!)
+  const idleBob = mapAvatar.moving ? 0 : ((sceneAnimTick % 2) * 2);
+  const ax = Math.floor(mapAvatar.x);
+  const ay = Math.floor(mapAvatar.y - 15 - hopOffset - idleBob);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.65)';
+  ctx.beginPath(); ctx.ellipse(ax, Math.floor(mapAvatar.y + 1), 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (mapAvatar.moving) {
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(ax - 3, ay + 15, 6, 3);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(ax - 1, ay + 16, 2, 2);
+  }
+  drawSpriteOnCtx(ctx, SPRITES.cosmo, ax - 8, ay, 1);
 }
 
 // ============================================================================
@@ -1649,6 +1912,74 @@ function simpleHash(str) {
     h = Math.imul(h, 16777619);
   }
   return (h >>> 0).toString(16);
+}
+
+function escapeHTML(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function wildcardToRegex(pattern) {
+  const esc = escapeRegex(pattern).replace(/\\\*/g, '.*').replace(/\\\?/g, '.');
+  return new RegExp('^' + esc + '$', 'i');
+}
+
+const WIN_RESERVED_NAMES = new Set([
+  'CON','PRN','AUX','NUL',
+  'COM1','COM2','COM3','COM4','COM5','COM6','COM7','COM8','COM9',
+  'LPT1','LPT2','LPT3','LPT4','LPT5','LPT6','LPT7','LPT8','LPT9'
+]);
+
+function isValidWinName(name) {
+  if (!name || name === '.' || name === '..') return false;
+  if (/[<>:"\/\\|?*\x00-\x1F]/.test(name)) return false;
+  if (/[ .]$/.test(name)) return false;
+  const base = name.split('.')[0].toUpperCase();
+  if (WIN_RESERVED_NAMES.has(base)) return false;
+  return true;
+}
+
+const PROTECTED_DIRS = new Set([
+  'sac', 'station_auralis', 'chambre_forte', 'salle_tresor', 'cabine_cosmo',
+  'secteur_01_orbite', 'sas_technique', 'bunker_scelle',
+  'secteur_02_canyon', 'mine_asteroide',
+  'secteur_03_dunes', 'generateur_a', 'generateur_b', 'salle_statue', 'socle', 'oasis_secrete',
+  'secteur_04_foret', 'secteur_nord', 'brume_est', 'sentier_ouest', 'clairiere_sud', 'nid_cache',
+  'secteur_05_citadelle', 'sas_pression', 'salle_trone',
+  'secteur_06_ocean', 'abysse_encre', 'epave_auralis', 'console',
+  'secteur_07_station_fantome', 'salle_coffre',
+  'secteur_08_glaciers', 'salle_chronos', 'salle_gravite',
+  'secteur_09_flotte', 'salle_machines',
+  'secteur_10_citadelle_noire', 'voie_astrale'
+]);
+
+function getCanonPath(pathArr = state.path) {
+  return pathArr.join('\\');
+}
+
+function hasActiveEnemy(dirNode, namePrefix = null) {
+  if (!dirNode || !dirNode.children) return false;
+  return Object.entries(dirNode.children).some(([k, v]) => {
+    if (!v || v.type !== 'file') return false;
+    if (!['enemy', 'boss', 'boss_final'].includes(v.kind)) return false;
+    if (namePrefix) return k.toLowerCase().startsWith(namePrefix.toLowerCase());
+    return true;
+  });
+}
+
+function getActiveSondesCount(dirNode) {
+  if (!dirNode || !dirNode.children) return 0;
+  return Object.entries(dirNode.children).filter(([k, v]) =>
+    v && v.type === 'file' && v.kind === 'enemy' && k.toLowerCase().startsWith('sonde_')
+  ).length;
 }
 
 // ============================================================================
@@ -2102,7 +2433,8 @@ const HELP_TEXT = {
   dir: `Affiche les fichiers et dossiers du répertoire courant.
 SYNTAXE : dir [options]
 OPTIONS :
-  /AH  (ou /A:H)  Affiche les fichiers et dossiers CACHÉS.
+  /AH  (ou /A:H)  Affiche UNIQUEMENT les fichiers et dossiers CACHÉS.
+  /A              Affiche TOUTES les entrées (visibles + cachées).
   /S              Recherche dans tous les sous-dossiers.
   /OD  (ou /O:D)  Trie par DATE (du plus ancien au plus récent).
   /OS  (ou /O:S)  Trie par TAILLE (du plus petit au plus grand).
@@ -2148,19 +2480,20 @@ EXEMPLE : ren porte.lock porte.open`,
 
   find: `Recherche un mot dans un fichier texte (alias : findstr).
 SYNTAXE :
-  find "mot" <fichier>      Affiche les lignes contenant ce mot.
+  find "mot" <fichier>      Affiche les lignes contenant ce mot (sensible à la casse).
+  find /I "mot" <fichier>   Ignore la casse (majuscules/minuscules).
   find /C "mot" <fichier>   COMPTE combien de lignes contiennent ce mot.
 EXEMPLE : find "CLE" livre.txt   |   find /C "BOT" registre.log`,
 
   echo: `Affiche un texte ou écrit dans un fichier grâce aux redirections :
   echo texte > fichier     Crée (ou remplace) un fichier avec 'texte'.
   echo texte >> fichier    AJOUTE 'texte' à la fin d'un fichier existant.
-  echo. > fichier          Crée un fichier VIDE.
+  echo. > fichier          Crée un fichier vide/ligne vide (convention AuralisOS).
 EXEMPLE : echo Bonjour > salut.txt   |   echo Suite >> salut.txt`,
 
   cls: `Nettoie complètement l'écran du terminal (utile si la vue est brouillée).`,
   tree: `Affiche l'arborescence des dossiers découverts dans le secteur courant.`,
-  color: `Change le thème visuel du terminal.
+  color: `Change le thème visuel AuralisOS (thèmes du jeu, différent des codes hexadécimaux Windows).
 SYNTAXE : color <default | gb | amber | lava>`
 };
 
@@ -2556,7 +2889,7 @@ function createSalleTresor() {
 }
 
 // ============================================================================
-// 5B. COLLECTIBLE CARDS & SHINY ENGINE (20 CARTES)
+// 5B. COLLECTIBLE CARDS & SHINY ENGINE (21 CARTES)
 // ============================================================================
 const CARDS_CATALOG = [
   // 12 Zone Cards
@@ -2684,10 +3017,12 @@ function replaySector(sectorFolder) {
   state.fs.children[sectorFolder] = creators[sectorFolder]();
   state.sectorStats[sid] = { errors: 0, dmg: 0 };
   // Reset local puzzle flags for that sector only (keep main unlocks!)
+  if (sid === 's1') { state.flags.s1_bunker = false; }
+  if (sid === 's2') { state.flags.s2_mine = false; }
   if (sid === 's3') { state.flags.s3_genA = false; state.flags.s3_genB = false; state.flags.s3_statue = false; }
   if (sid === 's5') { state.flags.s5_pad = false; state.flags.s5_door = false; }
   if (sid === 's7') { state.flags.s7_chest = false; }
-  if (sid === 's8') { state.flags.s8_chronos = false; state.flags.s8_chronos_sorted = false; }
+  if (sid === 's8') { state.flags.s8_chronos = false; state.flags.s8_chronos_sorted = false; state.flags.s8_gravite_sorted = false; }
   if (sid === 's10') { state.flags.s10_shield = false; state.flags.s10_noyau = false; }
   state.path = [sectorFolder];
   state.inked = false;
@@ -2718,11 +3053,12 @@ let pendingImportData = null;
 
 function makeNewState(fname, lname, passHash) {
   return {
+    saveVersion: 21,
     fname, lname, passHash,
     path: [],
     hp: 3, maxHp: 3,
     score: 0, coins: 20, moves: 0,
-    inventory: [], allies: [], trophies: [], crystals: [],
+    inventory: [], allies: [], trophies: [], crystals: [], collectedLoot: [],
     notes: "",
     theme: "default",
     inked: false,
@@ -2745,8 +3081,41 @@ function makeNewState(fname, lname, passHash) {
   };
 }
 
-function getStorageKey(fname, lname) {
+function getLegacyStorageKey(fname, lname) {
   return 'astro_cmd_v2_' + (fname.trim() + '_' + lname.trim()).toLowerCase().replace(/[^a-z0-9_]/g,'');
+}
+function getStorageKey(fname, lname) {
+  const norm = (fname.trim() + '|' + lname.trim()).toLowerCase();
+  const safe = norm.replace(/[^a-z0-9]/g, '_').slice(0, 24);
+  return 'astro_cmd_v21_' + safe + '_' + simpleHash(norm).slice(0, 6);
+}
+function safeGetStorage(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeSetStorage(key, val) {
+  try { localStorage.setItem(key, val); return true; }
+  catch (e) { toast("⚠️ Stockage local plein ou bloqué : utilise 'Sauvegarder (.json)' !"); return false; }
+}
+function validateImportedSave(data) {
+  if (!data || typeof data !== 'object') return false;
+  if (typeof data.fname !== 'string' || !data.fname.trim()) return false;
+  if (typeof data.lname !== 'string' || !data.lname.trim()) return false;
+  if (typeof data.passHash !== 'string' || !data.passHash) return false;
+  if (!data.fs || data.fs.type !== 'dir' || typeof data.fs.children !== 'object') return false;
+  if (!Array.isArray(data.path)) data.path = [];
+  if (!Array.isArray(data.inventory)) data.inventory = [];
+  if (!Array.isArray(data.allies)) data.allies = [];
+  if (!Array.isArray(data.trophies)) data.trophies = [];
+  if (!Array.isArray(data.crystals)) data.crystals = [];
+  if (!Array.isArray(data.collectedLoot)) data.collectedLoot = [];
+  if (!data.flags || typeof data.flags !== 'object') data.flags = {};
+  data.hp = Math.max(1, Math.min(5, Number(data.hp) || 3));
+  data.maxHp = Math.max(3, Math.min(5, Number(data.maxHp) || 3));
+  data.score = Math.max(0, Number(data.score) || 0);
+  data.coins = Math.max(0, Number(data.coins) || 0);
+  data.moves = Math.max(0, Number(data.moves) || 0);
+  data.saveVersion = 21;
+  return true;
 }
 
 function switchAuthTab(mode) {
@@ -2771,6 +3140,7 @@ function handleAuth() {
     return;
   }
   const key = getStorageKey(fname, lname);
+  const legacyKey = getLegacyStorageKey(fname, lname);
   const pHash = simpleHash(pass);
 
   if (pendingImportData) {
@@ -2780,14 +3150,17 @@ function handleAuth() {
       errEl.textContent = "ACCÈS REFUSÉ : Prénom, Nom ou Mot de passe ne correspond pas au fichier importé !";
       return;
     }
+    if (safeGetStorage(key) && !confirm("Une sauvegarde locale existe déjà pour cet élève. L'écraser avec le fichier importé ?")) {
+      return;
+    }
     state = pendingImportData;
     pendingImportData = null;
-    localStorage.setItem(key, JSON.stringify(state));
+    safeSetStorage(key, JSON.stringify(state));
     launchGame();
     return;
   }
 
-  const existing = localStorage.getItem(key);
+  const existing = safeGetStorage(key) || safeGetStorage(legacyKey);
   if (authMode === 'new') {
     if (existing) {
       errEl.textContent = "Un compte existe déjà pour cet élève ! Passe sur l'onglet 'Continuer / Connexion'.";
@@ -2801,12 +3174,19 @@ function handleAuth() {
       errEl.textContent = "Aucune sauvegarde trouvée sur ce PC pour cet élève. Utilise 'Nouvelle Partie' ou 'Importer'.";
       return;
     }
-    const loaded = JSON.parse(existing);
+    let loaded;
+    try { loaded = JSON.parse(existing); }
+    catch (e) { errEl.textContent = "Sauvegarde locale corrompue. Utilise 'Importer' (.json)."; return; }
+    if (!validateImportedSave(loaded)) {
+      errEl.textContent = "Sauvegarde locale invalide. Utilise 'Importer' (.json).";
+      return;
+    }
     if (loaded.passHash !== pHash) {
       errEl.textContent = "MOT DE PASSE INCORRECT ! Accès refusé.";
       return;
     }
     state = loaded;
+    safeSetStorage(key, JSON.stringify(state));
     launchGame();
   }
 }
@@ -2814,16 +3194,18 @@ function handleAuth() {
 function saveState() {
   if (!state) return;
   const key = getStorageKey(state.fname, state.lname);
-  localStorage.setItem(key, JSON.stringify(state));
+  safeSetStorage(key, JSON.stringify(state));
 }
 
 function exportSaveFile() {
   saveState();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = `AstroCMD_${state.fname}_${state.lname}.json`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
   toast("Sauvegarde téléchargée !");
 }
 
@@ -2834,7 +3216,7 @@ function importSaveFile(ev, fromAuth) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      if (!data.fname || !data.passHash || !data.fs) throw new Error("Invalide");
+      if (!validateImportedSave(data)) throw new Error("Invalide");
       pendingImportData = data;
       if (!fromAuth) logout();
       switchAuthTab('login');
@@ -2844,7 +3226,7 @@ function importSaveFile(ev, fromAuth) {
       document.getElementById('auth-error').innerHTML =
         "<span style='color:#4ade80'>Fichier chargé ! Entre ton mot de passe puis clique sur REPRENDRE MA MISSION.</span>";
     } catch (e) {
-      alert("Fichier de sauvegarde invalide.");
+      alert("Fichier de sauvegarde invalide ou corrompu.");
     }
   };
   reader.readAsText(file);
@@ -2854,7 +3236,14 @@ function importSaveFile(ev, fromAuth) {
 function logout() {
   saveState();
   state = null;
+  cmdHistory = [];
+  histIdx = -1;
+  jukeboxForced = null;
   if (musicTimer) clearInterval(musicTimer);
+  if (sceneAnimTimer) clearInterval(sceneAnimTimer);
+  document.getElementById('diploma-modal').style.display = 'none';
+  document.getElementById('quiz-modal').style.display = 'none';
+  document.getElementById('card-modal').style.display = 'none';
   document.getElementById('game-screen').style.display = 'none';
   document.getElementById('auth-screen').style.display = 'flex';
   document.getElementById('inp-pass').value = '';
@@ -2869,6 +3258,7 @@ function launchGame() {
   if (!state.sectorStats) state.sectorStats = {};
   if (!state.shopUpgrades) state.shopUpgrades = { scanner: false, jukebox: false, cyber: false, buys: 0 };
   if (!state.visited) state.visited = ['Hub'];
+  if (!state.collectedLoot) state.collectedLoot = [];
   if (!state.fs.children['Sac']) state.fs.children['Sac'] = d({});
   startSceneAnimator();
   document.body.className = state.theme === 'default' ? '' : 'theme-' + state.theme;
@@ -2997,7 +3387,7 @@ function printDialog(speaker, text) {
   const out = document.getElementById('term-output');
   const box = document.createElement('div');
   box.className = 'dialog-box';
-  box.innerHTML = `<span class="c-yellow c-bold">[${speaker}]</span> `;
+  box.innerHTML = `<span class="c-yellow c-bold">[${escapeHTML(speaker)}]</span> `;
   const span = document.createElement('span');
   box.appendChild(span);
   out.appendChild(box);
@@ -3096,9 +3486,9 @@ function updateAllUI() {
     { id:'Voie_Astrale', label:'★ Voie Astrale (Secret)', act:2, open:state.flags.astral, done:state.flags.astral_won }
   ];
   const visited = state.visited || ['Hub'];
-  const discoveredZonesCount = MAP_NODES.filter(n => visited.includes(n.id)).length;
+  const visibleTreeCount = buildVisibleTreeNodes().length;
   const mcEl = document.getElementById('map-counter');
-  if (mcEl) mcEl.textContent = `${discoveredZonesCount}/${MAP_NODES.length} zones`;
+  if (mcEl) mcEl.textContent = `${visibleTreeCount} dossier${visibleTreeCount > 1 ? 's' : ''}`;
   renderGalaxyFogMap();
 
   // Render Défi Shiny tab (replay discovered sectors with 0 errors for Shiny card)
@@ -3249,24 +3639,62 @@ function cmdHelp(args) {
 }
 
 function cmdDir(args) {
-  const flags = args.map(a => a.toLowerCase());
-  const showHidden = flags.some(f => ['/a','/ah','/a:h'].includes(f));
-  const recursive = flags.includes('/s');
-  const sortDate = flags.some(f => ['/od','/o:d'].includes(f));
-  const sortSizeAsc = flags.some(f => ['/os','/o:s'].includes(f));
-  const sortSizeDesc = flags.some(f => ['/o-s','/o:-s'].includes(f));
+  let showHidden = false, onlyHidden = false, recursive = false;
+  let sortDate = false, sortSizeAsc = false, sortSizeDesc = false;
+  let filterPattern = null;
+
+  for (const a of args) {
+    const low = a.toLowerCase();
+    if (low === '/a') { showHidden = true; onlyHidden = false; }
+    else if (low === '/ah' || low === '/a:h') { showHidden = true; onlyHidden = true; }
+    else if (low === '/s') { recursive = true; }
+    else if (low === '/od' || low === '/o:d') { sortDate = true; }
+    else if (low === '/os' || low === '/o:s') { sortSizeAsc = true; }
+    else if (low === '/o-s' || low === '/o:-s') { sortSizeDesc = true; }
+    else if (low.startsWith('/')) {
+      sfx('err'); recordSectorError();
+      printLine(`Commutateur non valide - "${a}". Tape 'help dir'.`, 'c-red');
+      return;
+    } else {
+      filterPattern = a.replace(/^"|"$/g, '');
+    }
+  }
 
   if (showHidden) addTrophy("RADAR FURTIF (DIR /AH)", 100);
 
   const cur = getCurrentNode();
-  const here = state.path[state.path.length - 1] || 'Hub';
+  const canonHere = getCanonPath();
+  const filterRe = filterPattern ? wildcardToRegex(filterPattern) : null;
+
+  function filterAndSort(dirNode) {
+    let entries = Object.entries(dirNode.children).filter(([name, item]) => {
+      if (onlyHidden && !item.hidden) return false;
+      if (!showHidden && item.hidden) return false;
+      if (filterRe && !filterRe.test(name)) return false;
+      return true;
+    });
+    if (sortDate) entries.sort((a,b) => (a[1].date||'').localeCompare(b[1].date||''));
+    else if (sortSizeAsc) entries.sort((a,b) => (a[1].size||0) - (b[1].size||0));
+    else if (sortSizeDesc) entries.sort((a,b) => (b[1].size||0) - (a[1].size||0));
+    else entries.sort((a,b) => a[0].localeCompare(b[0]));
+    return entries;
+  }
+
+  if (sortDate && canonHere === 'Secteur_08_Glaciers\\Salle_Chronos') {
+    state.flags.s8_chronos_sorted = true;
+    addTrophy("MAÎTRE DU TEMPS (DIR /OD)", 150);
+  }
+  if (sortSizeDesc && canonHere === 'Secteur_08_Glaciers\\Salle_Gravite') {
+    state.flags.s8_gravite_sorted = true;
+    addTrophy("MAÎTRE GRAVITÉ (DIR /O-S)", 150);
+  }
 
   if (recursive) {
     addTrophy("SCANNER RÉCURSIF (DIR /S)", 100);
     function walk(node, prefix) {
+      const entries = filterAndSort(node);
       printLine(`\n Répertoire de C:\\Galaxie_Auralis${prefix}`, 'c-cyan');
-      for (const [name, item] of Object.entries(node.children)) {
-        if (item.hidden && !showHidden) continue;
+      for (const [name, item] of entries) {
         if (item.type === 'dir') printLine(`  ${item.date||'2026-05-12'}   <DIR>          ${name}`);
         else printLine(`  ${item.date}   ${String(item.size).padStart(10)}   ${name}`);
       }
@@ -3280,26 +3708,16 @@ function cmdDir(args) {
     return;
   }
 
-  let entries = Object.entries(cur.children).filter(([_, item]) => !item.hidden || showHidden);
-
-  if (sortDate) {
-    entries.sort((a,b) => (a[1].date||'').localeCompare(b[1].date||''));
-    if (here === 'Salle_Chronos') {
-      state.flags.s8_chronos_sorted = true;
-      addTrophy("MAÎTRE DU TEMPS (DIR /OD)", 150);
-    }
-  } else if (sortSizeAsc) {
-    entries.sort((a,b) => (a[1].size||0) - (b[1].size||0));
-  } else if (sortSizeDesc) {
-    entries.sort((a,b) => (b[1].size||0) - (a[1].size||0));
-    if (here === 'Salle_Gravite') addTrophy("MAÎTRE GRAVITÉ (DIR /O-S)", 150);
-  } else {
-    entries.sort((a,b) => a[0].localeCompare(b[0]));
-  }
-
+  const entries = filterAndSort(cur);
   printLine(`\n Répertoire de C:\\Galaxie_Auralis${state.path.length ? '\\'+state.path.join('\\') : ''}\n`, 'c-cyan');
-  printLine(` 2026-05-12   <DIR>          .`);
-  printLine(` 2026-05-12   <DIR>          ..`);
+  if (!onlyHidden && !filterRe) {
+    printLine(` 2026-05-12   <DIR>          .`);
+    printLine(` 2026-05-12   <DIR>          ..`);
+  }
+  if (!entries.length) {
+    printLine(` (Aucun fichier correspondant)`, 'c-muted');
+    return;
+  }
   for (const [name, item] of entries) {
     const tag = item.hidden ? ' [CACHÉ]' : '';
     if (item.type === 'dir') {
@@ -3321,87 +3739,116 @@ function getEncumberingItems() {
 function cmdCd(args) {
   const heavy = getEncumberingItems();
   if (heavy.length > 0 && args.length > 0) {
-    sfx('err');
+    sfx('err'); recordSectorError();
     printLine(`🪨 SURCHARGE ! Impossible de bouger : '${heavy.join(', ')}' dans ton Sac est beaucoup trop lourd !`, "c-red c-bold");
-    printLine(`💡 Pose-le dans ton dossier courant pour t'alléger : copy \\Sac\\${heavy[0]} .  (ou move \\Sac\\${heavy[0]} .)`, "c-yellow");
+    printLine(`💡 Pose-le dans ton dossier courant pour t'alléger : move \\Sac\\${heavy[0]} .`, "c-yellow");
     return;
   }
   if (!args.length) {
     printLine('C:\\Galaxie_Auralis' + (state.path.length ? '\\' + state.path.join('\\') : ''));
     return;
   }
-  const target = args[0];
-  if (target === '\\' || target === '/') { state.path = []; return; }
-  if (target === '..') {
-    if (state.path.length) state.path.pop();
-    else printLine("Tu es déjà à la racine C:\\Galaxie_Auralis.");
-    return;
+  let rawTarget = args.join(' ').replace(/^"|"$/g, '').replace(/\//g, '\\').trim();
+  if (!rawTarget || rawTarget === '.') return;
+
+  let simPath = [...state.path];
+  if (/^c:\\galaxie_auralis(\\|$)/i.test(rawTarget)) {
+    rawTarget = rawTarget.replace(/^c:\\galaxie_auralis\\?/i, '');
+    simPath = [];
+  } else if (rawTarget.startsWith('\\')) {
+    rawTarget = rawTarget.replace(/^\\+/, '');
+    simPath = [];
   }
 
-  const cur = getCurrentNode();
-  const real = findKeyCI(cur, target);
-  if (!real || cur.children[real].type !== 'dir') {
-    sfx('err');
-    printLine("Le chemin d'accès spécifié est introuvable.", "c-red");
-    return;
-  }
-
-  const here = state.path[state.path.length - 1] || 'Hub';
-
-  if (here === 'Secteur_01_Orbite' && real === 'Sas_Technique' && cur.children['Drone.exe']) {
-    damagePlayer("Drone.exe t'a tiré dessus en approchant du sas ! Élimine-le d'abord.");
-    return;
-  }
-  if (here === 'Secteur_02_Canyon' && real === 'Passerelle') {
-    unlockCard('s2', isSectorPerfect('s2'));
-    if (!state.flags.s3) {
-      state.flags.s3 = true;
-      state.fs.children['Secteur_03_Dunes'] = createSector3();
-      printDialog("BOT-7", "Passerelle franchie ! Bienvenue dans le Secteur 3 : les Dunes Solaires.");
-    }
-    state.path = ['Secteur_03_Dunes'];
-    if (!state.visited) state.visited = ['Hub'];
-    if (!state.visited.includes('Secteur_03_Dunes')) state.visited.push('Secteur_03_Dunes');
+  const segments = rawTarget.split('\\').filter(Boolean);
+  if (!segments.length) {
+    state.path = [];
     sfx('ok');
     return;
   }
-  if (here === 'Secteur_05_Citadelle' && real === 'Salle_Trone') {
-    if (!state.flags.s5_pad || !state.flags.s5_door) {
-      sfx('err');
-      printLine("ACCÈS REFUSÉ ! Il faut activer Capteur.pad dans Sas_Pression ET ouvrir Porte_Herse.", "c-red");
+
+  for (const seg of segments) {
+    if (seg === '.') continue;
+    if (seg === '..') {
+      if (simPath.length) simPath.pop();
+      continue;
+    }
+    const curNode = getCurrentNode(simPath);
+    const real = findKeyCI(curNode, seg);
+    if (!real || curNode.children[real].type !== 'dir') {
+      sfx('err'); recordSectorError();
+      printLine("Le chemin d'accès spécifié est introuvable.", "c-red");
       return;
     }
-  }
-  if (here === 'Secteur_07_Station_Fantome' && real === 'Salle_Coffre' && cur.children['Spectre_Vide.exe']) {
-    damagePlayer("Spectre_Vide.exe bloque la salle ! Supprime-le d'abord.");
-    return;
-  }
-  if (here === 'Secteur_09_Flotte' && real === 'Salle_Machines') {
-    const sondes = Object.keys(cur.children).filter(k => k.startsWith('Sonde_') && k.endsWith('.exe'));
-    if (sondes.length > 0) {
-      damagePlayer(`Il reste encore ${sondes.length} sonde(s) sur le pont !`);
+
+    const canonCur = simPath.join('\\');
+    const lowReal = real.toLowerCase();
+
+    // B07 & B10: Check barriers at EVERY segment along the path
+    if (canonCur === 'Secteur_01_Orbite' && lowReal === 'sas_technique' && hasActiveEnemy(curNode)) {
+      damagePlayer("Drone.exe t'a tiré dessus en approchant du sas ! Élimine-le d'abord.");
       return;
     }
-  }
-  if (real === 'Secteur_10_Citadelle_Noire') {
-    if (!state.inventory.includes(_D(SEC.KEY_1)) || !state.inventory.includes(_D(SEC.KEY_S8_SIZE))) {
-      sfx('err');
-      printLine("SAS VERROUILLÉ ! Il te faut 'Cle_Plasma.sys' (Secteur 1) ET 'Cle_Cryo.sys' (Secteur 8).", "c-red");
+    if (canonCur === 'Secteur_02_Canyon' && lowReal === 'passerelle') {
+      unlockCard('s2', isSectorPerfect('s2'));
+      if (!state.flags.s3) {
+        state.flags.s3 = true;
+        if (!state.fs.children['Secteur_03_Dunes']) state.fs.children['Secteur_03_Dunes'] = createSector3();
+        printDialog("BOT-7", "Passerelle franchie ! Bienvenue dans le Secteur 3 : les Dunes Solaires.");
+      }
+      state.path = ['Secteur_03_Dunes'];
+      if (!state.visited) state.visited = ['Hub'];
+      if (!state.visited.includes('Secteur_02_Canyon\\' + real)) state.visited.push('Secteur_02_Canyon\\' + real);
+      if (!state.visited.includes('Secteur_03_Dunes')) state.visited.push('Secteur_03_Dunes');
+      sfx('ok');
       return;
     }
+    if (canonCur === 'Secteur_05_Citadelle' && lowReal === 'salle_trone') {
+      // B09: Verify live invariants (Capteur.pad exists in Sas_Pression AND Porte_Herse.open exists here)
+      const sasNode = curNode.children['Sas_Pression'];
+      const hasPad = !!(sasNode && sasNode.children && findKeyCI(sasNode, 'Capteur.pad'));
+      const hasOpenDoor = !!findKeyCI(curNode, 'Porte_Herse.open');
+      state.flags.s5_pad = hasPad;
+      state.flags.s5_door = hasOpenDoor;
+      if (!hasPad || !hasOpenDoor) {
+        sfx('err'); recordSectorError();
+        printLine("ACCÈS REFUSÉ ! Il faut 'Capteur.pad' dans Sas_Pression ET 'Porte_Herse.open' ici.", "c-red");
+        return;
+      }
+    }
+    if (canonCur === 'Secteur_07_Station_Fantome' && lowReal === 'salle_coffre' && hasActiveEnemy(curNode)) {
+      damagePlayer("Spectre_Vide.exe bloque la salle ! Supprime-le d'abord.");
+      return;
+    }
+    if (canonCur === 'Secteur_09_Flotte' && lowReal === 'salle_machines') {
+      const sondes = getActiveSondesCount(curNode);
+      if (sondes > 0) {
+        damagePlayer(`Il reste encore ${sondes} sonde(s) sur le pont !`);
+        return;
+      }
+    }
+    if (canonCur === '' && lowReal === 'secteur_10_citadelle_noire') {
+      if (!state.inventory.includes(_D(SEC.KEY_1)) || !state.inventory.includes(_D(SEC.KEY_S8_SIZE))) {
+        sfx('err'); recordSectorError();
+        printLine("SAS VERROUILLÉ ! Il te faut 'Cle_Plasma.sys' (Secteur 1) ET 'Cle_Cryo.sys' (Secteur 8).", "c-red");
+        return;
+      }
+    }
+
+    simPath.push(real);
+    if (!state.visited) state.visited = ['Hub'];
+    const topSeg = simPath[0] || 'Hub';
+    if (!state.visited.includes(topSeg)) {
+      state.visited.push(topSeg);
+      toast(`🗺️ NOUVELLE ZONE DÉCOUVERTE : ${topSeg}`);
+    }
+    const fullRel = simPath.join('\\');
+    if (!state.visited.includes(fullRel)) state.visited.push(fullRel);
   }
 
-  state.path.push(real);
-  if (!state.visited) state.visited = ['Hub'];
-  const curTopAfterCd = state.path[0] || 'Hub';
-  if (!state.visited.includes(curTopAfterCd)) {
-    state.visited.push(curTopAfterCd);
-    toast(`🗺️ NOUVELLE ZONE DÉCOUVERTE : ${curTopAfterCd}`);
-  }
-  const fullRel = state.path.join('\\');
-  if (!state.visited.includes(fullRel)) state.visited.push(fullRel);
-
-  if (real === 'Abysse_Encre' && cur.children[real].children['Calamar_Plasma.exe']) {
+  state.path = simPath;
+  const finalNode = getCurrentNode();
+  if (getCanonPath() === 'Secteur_06_Ocean\\Abysse_Encre' && hasActiveEnemy(finalNode)) {
     state.inked = true;
     sfx('err');
   } else {
@@ -3411,7 +3858,7 @@ function cmdCd(args) {
 
 function cmdType(args) {
   if (!args.length) return printLine("Syntaxe : type <chemin_ou_fichier>");
-  const resolved = resolvePath(args[0]);
+  const resolved = resolvePath(args.join(' ').replace(/^"|"$/g, ''));
   if (!resolved || !resolved.length) {
     sfx('err'); return printLine("Fichier introuvable.", "c-red");
   }
@@ -3443,7 +3890,7 @@ function cmdType(args) {
     printLine(`💡 Pour le prendre, déplace-le dans ton Sac à la racine : move ${real} ${relBack}  (ou move ${real} \\Sac)\n`, "c-cyan");
     return;
   }
-  if (real === 'Prof_Lyra.txt') {
+  if (item.kind === 'victory_key' && resolved.slice(0, -1).join('\\') === 'Secteur_10_Citadelle_Noire' && state.flags.s10_shield && state.flags.s10_noyau) {
     triggerVictory();
     return;
   }
@@ -3456,8 +3903,8 @@ function cmdDel(args) {
   const cur = getCurrentNode();
   const pattern = args[0];
 
-  if (pattern.includes('*')) {
-    const regex = new RegExp('^' + pattern.replace(/\./g,'\\.').replace(/\*/g,'.*') + '$', 'i');
+  if (pattern.includes('*') || pattern.includes('?')) {
+    const regex = wildcardToRegex(pattern);
     const matches = Object.keys(cur.children).filter(k => cur.children[k].type === 'file' && regex.test(k));
     const enemies = matches.filter(k => ['enemy','trash'].includes(cur.children[k].kind));
     if (!enemies.length) { sfx('err'); return printLine("Aucun fichier destructible ne correspond à ce motif.", "c-red"); }
@@ -3514,7 +3961,7 @@ function cmdDel(args) {
     }
     delete cur.children[real];
     state.score += 1000; sfx('win');
-    cur.children['Prof_Lyra.txt'] = f("VICTOIRE", { size: 1024 });
+    cur.children['Prof_Lyra.txt'] = f("VICTOIRE", { kind: 'victory_key', size: 1024 });
     const p10 = isSectorPerfect('s10');
     unlockCard('s10', p10); unlockCard('c_kryx', ensureSectorStat('s10').dmg === 0); unlockCard('c_lyra', p10);
     printLine("\n💥💥💥 KABOOM ! LE VRAI AMIRAL KRYX EST VAINCU ! 💥💥💥", "c-green c-bold");
@@ -3527,8 +3974,9 @@ function cmdDel(args) {
 function cmdMkdir(args) {
   if (!args.length) return printLine("Syntaxe : mkdir <nom_dossier>");
   const cur = getCurrentNode();
-  const name = args[0];
-  if (findKeyCI(cur, name)) return printLine("Ce dossier existe déjà.", "c-red");
+  const name = args[0].replace(/^"|"$/g, '');
+  if (!isValidWinName(name)) { sfx('err'); recordSectorError(); return printLine(`Nom de dossier Windows invalide : '${name}'.`, "c-red"); }
+  if (findKeyCI(cur, name)) { sfx('err'); recordSectorError(); return printLine("Ce dossier ou fichier existe déjà.", "c-red"); }
   cur.children[name] = d({});
   sfx('ok');
   printLine(`Dossier '${name}' créé.`, "c-green");
@@ -3542,8 +3990,13 @@ function cmdMkdir(args) {
 function cmdRmdir(args) {
   if (!args.length) return printLine("Syntaxe : rmdir <nom_dossier>");
   const cur = getCurrentNode();
-  const real = findKeyCI(cur, args[0]);
-  if (!real || cur.children[real].type !== 'dir') { sfx('err'); return printLine("Dossier introuvable.", "c-red"); }
+  const target = args[0].replace(/^"|"$/g, '');
+  const real = findKeyCI(cur, target);
+  if (!real || cur.children[real].type !== 'dir') { sfx('err'); recordSectorError(); return printLine("Dossier introuvable.", "c-red"); }
+  if (PROTECTED_DIRS.has(real.toLowerCase())) {
+    sfx('err'); recordSectorError();
+    return printLine(`Sécurité AuralisOS : impossible de supprimer le dossier système '${real}'.`, "c-red");
+  }
   if (Object.keys(cur.children[real].children).length > 0) {
     sfx('err');
     printLine("Le répertoire n'est pas vide ! Supprime d'abord son contenu.", "c-red");
@@ -3573,16 +4026,42 @@ function cmdRmdir(args) {
 
 function cmdCopyMove(args, isMove) {
   if (args.length < 2) return printLine(`Syntaxe : ${isMove?'move':'copy'} <source> <destination>`);
-  const srcPath = resolvePath(args[0]);
-  const dstPath = resolvePath(args[1]);
-  if (!srcPath || getCurrentNode(srcPath).type !== 'file') { sfx('err'); return printLine("Fichier source introuvable.", "c-red"); }
-  if (!dstPath || getCurrentNode(dstPath).type !== 'dir') { sfx('err'); return printLine("Dossier de destination introuvable.", "c-red"); }
+  const srcArg = args[0].replace(/^"|"$/g, '');
+  const dstArg = args[1].replace(/^"|"$/g, '');
+  const srcPath = resolvePath(srcArg);
+  const dstPath = resolvePath(dstArg);
+  if (!srcPath || !srcPath.length || !getCurrentNode(srcPath) || getCurrentNode(srcPath).type !== 'file') {
+    sfx('err'); recordSectorError(); return printLine("Fichier source introuvable.", "c-red");
+  }
+  if (!dstPath || !getCurrentNode(dstPath) || getCurrentNode(dstPath).type !== 'dir') {
+    sfx('err'); recordSectorError(); return printLine("Dossier de destination introuvable.", "c-red");
+  }
 
   const fname = srcPath[srcPath.length - 1];
-  const srcParent = getCurrentNode(srcPath.slice(0,-1));
+  const srcParentPath = srcPath.slice(0, -1);
+  const srcParent = getCurrentNode(srcParentPath);
   const srcItem = srcParent.children[fname];
   const dstDir = getCurrentNode(dstPath);
-  const dstName = dstPath[dstPath.length - 1];
+  const dstName = dstPath[dstPath.length - 1] || 'Hub';
+  const dstCanon = dstPath.join('\\');
+
+  // B04: Never allow copy/move onto the exact same directory (prevents self-destruction!)
+  if (srcParentPath.join('\\').toLowerCase() === dstCanon.toLowerCase()) {
+    sfx('err'); recordSectorError();
+    return printLine("Impossible de copier ou déplacer un fichier sur lui-même.", "c-red");
+  }
+
+  // B07: Enemies, bosses, shields, locks and mission cannot be moved or copied
+  if (['enemy', 'boss', 'boss_final', 'shield', 'lock', 'mission', 'victory_key'].includes(srcItem.kind)) {
+    sfx('err'); recordSectorError();
+    return printLine(`Sécurité AuralisOS : impossible de ${isMove ? 'déplacer' : 'copier'} '${fname}'.`, "c-red");
+  }
+
+  // Shop items can ONLY be copied to \Sac
+  if (srcItem.kind === 'shop_item' && dstCanon !== 'Sac') {
+    sfx('err'); recordSectorError();
+    return printLine("[BOT-7] Mes articles ne peuvent être copiés que vers ton dossier 'Sac' (ex: copy Kit_Soin.item ..\\Sac) !", "c-red");
+  }
 
   // BOUTIQUE DE BOT-7 VIA COPY -> SAC
   if (dstName === 'Sac' && srcItem.kind === 'shop_item') {
@@ -3695,9 +4174,17 @@ function cmdCopyMove(args, isMove) {
         return;
       }
       if (srcItem.kind === 'coin' || srcItem.kind === 'coin_big') {
-        const amt = srcItem.amount || 40;
-        state.coins += amt; state.score += amt; sfx('coin');
-        printLine(`💰 ${srcItem.content}`, "c-yellow c-bold");
+        const lootId = 'coin:' + srcPath.join('\\').toLowerCase();
+        if (!state.collectedLoot) state.collectedLoot = [];
+        if (!state.collectedLoot.includes(lootId)) {
+          state.collectedLoot.push(lootId);
+          const amt = srcItem.amount || 40;
+          state.coins += amt; state.score += amt; sfx('coin');
+          printLine(`💰 ${srcItem.content}`, "c-yellow c-bold");
+        } else {
+          sfx('ok');
+          printLine(`💰 Trésor déjà collecté précédemment.`, "c-muted");
+        }
         return;
       }
       if (srcItem.kind === 'heal') {
@@ -3708,20 +4195,25 @@ function cmdCopyMove(args, isMove) {
         return;
       }
       if (srcItem.kind === 'item') {
-        state.inventory.push(fname);
+        const isNewItem = !state.inventory.includes(fname);
+        if (isNewItem) {
+          state.inventory.push(fname);
+          state.score += 200;
+        }
         dstDir.children[fname] = JSON.parse(JSON.stringify(srcItem));
         dstDir.children[fname].hidden = false;
-        state.score += 200;
         sfx('coin');
-        printLine(`>>> MODULE RANGÉ DANS LE SAC : ${fname} ! (+200 pts) <<<`, "c-yellow c-bold");
+        printLine(`>>> MODULE RANGÉ DANS LE SAC : ${fname} !${isNewItem ? ' (+200 pts)' : ''} <<<`, "c-yellow c-bold");
         if (fname === _D(SEC.KEY_1)) unlockCard('s1', isSectorPerfect('s1'));
         if (fname === 'Capsule_Vega.sys') {
           unlockCard('s4', isSectorPerfect('s4'));
           unlockCard('c_vega', isSectorPerfect('s4'));
-          state.allies.push("Pilote Vega");
-          state.flags.s5 = true;
-          state.fs.children['Secteur_05_Citadelle'] = createSector5();
-          printDialog("PILOTE VEGA", "Merci Cosmo ! Tu m'as retrouvée ! J'ai débloqué les coordonnées du Secteur_05_Citadelle à la racine !");
+          if (!state.allies.includes("Pilote Vega")) state.allies.push("Pilote Vega");
+          if (!state.flags.s5) {
+            state.flags.s5 = true;
+            if (!state.fs.children['Secteur_05_Citadelle']) state.fs.children['Secteur_05_Citadelle'] = createSector5();
+            printDialog("PILOTE VEGA", "Merci Cosmo ! Tu m'as retrouvée ! J'ai débloqué les coordonnées du Secteur_05_Citadelle à la racine !");
+          }
         }
         if (fname === _D(SEC.KEY_S8_SIZE)) checkSector8Unlock();
         return;
@@ -3740,83 +4232,170 @@ function cmdCopyMove(args, isMove) {
     }
   }
 
+  // S3 Monolithe: refuse COPY before any mutation
+  if (dstCanon === 'Secteur_03_Dunes\\Salle_Statue\\Socle' && fname === 'Monolithe.obj' && !isMove) {
+    sfx('err'); recordSectorError();
+    return printLine("Le monolithe ne doit pas être dupliqué : utilise 'move' pour le DÉPLACER !", "c-yellow");
+  }
+  // B02: Pile_Solaire must be COPIED so both generators can be powered
+  if ((dstCanon === 'Secteur_03_Dunes\\Generateur_A' || dstCanon === 'Secteur_03_Dunes\\Generateur_B') && fname === 'Pile_Solaire.sys' && isMove) {
+    sfx('err'); recordSectorError();
+    return printLine("Attention : tu as besoin de DEUX piles ! Utilise 'copy' (et pas 'move') pour dupliquer Pile_Solaire.sys dans les deux générateurs.", "c-yellow");
+  }
+
+  // B05: Prevent overwriting existing directories or protected files
+  const existingKey = findKeyCI(dstDir, fname);
+  if (existingKey && dstDir.children[existingKey].type === 'dir') {
+    sfx('err'); recordSectorError();
+    return printLine(`Impossible d'écraser le dossier '${existingKey}'.`, "c-red");
+  }
+
   dstDir.children[fname] = JSON.parse(JSON.stringify(srcItem));
   dstDir.children[fname].hidden = false;
   if (isMove) delete srcParent.children[fname];
   sfx('ok');
   printLine(`        1 fichier ${isMove ? 'déplacé' : 'copié'}.`, "c-green");
 
-  if (dstName === 'Generateur_A' && fname === 'Pile_Solaire.sys') { state.flags.s3_genA = true; checkSector3Unlock(); }
-  if (dstName === 'Generateur_B' && fname === 'Pile_Solaire.sys') { state.flags.s3_genB = true; checkSector3Unlock(); }
-  if (dstName === 'Socle' && fname === 'Monolithe.obj') {
-    if (!isMove) { printLine("Le monolithe ne doit pas être dupliqué : il faut le DÉPLACER !", "c-yellow"); return; }
-    state.flags.s3_statue = true;
-    addTrophy("FORCE DE GRAVITÉ (MOVE)", 150);
+  if (dstCanon === 'Secteur_03_Dunes\\Generateur_A' || dstCanon === 'Secteur_03_Dunes\\Generateur_B' || dstCanon === 'Secteur_03_Dunes\\Salle_Statue\\Socle') {
+    if (dstCanon === 'Secteur_03_Dunes\\Salle_Statue\\Socle' && fname === 'Monolithe.obj') {
+      addTrophy("FORCE DE GRAVITÉ (MOVE)", 150);
+    }
     checkSector3Unlock();
   }
-  if (dstName === 'Console' && fname === 'Relais.sys') { unlockCard('s6', isSectorPerfect('s6')); }
-  if (dstName === 'Console' && fname === 'Relais.sys' && !state.flags.s7) {
-    state.flags.s7 = true;
-    state.fs.children['Secteur_07_Station_Fantome'] = createSector7();
-    printDialog("BOT-7", "Relais reconnecté ! Le Secteur_07_Station_Fantome est désormais accessible à la racine !");
+  if (dstCanon === 'Secteur_06_Ocean\\Epave_Auralis\\Console' && fname === 'Relais.sys') {
+    unlockCard('s6', isSectorPerfect('s6'));
+    if (!state.flags.s7) {
+      state.flags.s7 = true;
+      if (!state.fs.children['Secteur_07_Station_Fantome']) state.fs.children['Secteur_07_Station_Fantome'] = createSector7();
+      printDialog("BOT-7", "Relais reconnecté ! Le Secteur_07_Station_Fantome est désormais accessible à la racine !");
+    }
   }
 }
 
 function checkSector3Unlock() {
+  const s3 = state.fs.children['Secteur_03_Dunes'];
+  if (!s3 || !s3.children) return;
+  const gA = s3.children['Generateur_A'];
+  const gB = s3.children['Generateur_B'];
+  const socle = s3.children['Salle_Statue'] && s3.children['Salle_Statue'].children && s3.children['Salle_Statue'].children['Socle'];
+  state.flags.s3_genA = !!(gA && gA.children && findKeyCI(gA, 'Pile_Solaire.sys'));
+  state.flags.s3_genB = !!(gB && gB.children && findKeyCI(gB, 'Pile_Solaire.sys'));
+  state.flags.s3_statue = !!(socle && socle.children && findKeyCI(socle, 'Monolithe.obj'));
+
   if (state.flags.s3_genA && state.flags.s3_genB && state.flags.s3_statue) {
     unlockCard('s3', isSectorPerfect('s3'));
-  }
-  if (state.flags.s3_genA && state.flags.s3_genB && state.flags.s3_statue && !state.flags.s4) {
-    state.flags.s4 = true;
-    state.fs.children['Secteur_04_Foret'] = createSector4();
-    addTrophy("INGÉNIEUR SOLAIRE (COPY)", 150);
-    printDialog("BOT-7", "Pyramide activée ! Le portail vers 'Secteur_04_Foret' est ouvert à la racine !");
+    if (!state.flags.s4) {
+      state.flags.s4 = true;
+      if (!state.fs.children['Secteur_04_Foret']) state.fs.children['Secteur_04_Foret'] = createSector4();
+      addTrophy("INGÉNIEUR SOLAIRE (COPY)", 150);
+      printDialog("BOT-7", "Pyramide activée ! Le portail vers 'Secteur_04_Foret' est ouvert à la racine !");
+    }
   }
 }
 
 function cmdRen(args) {
   if (args.length < 2) return printLine("Syntaxe : ren <ancien_nom> <nouveau_nom>");
   const cur = getCurrentNode();
-  const real = findKeyCI(cur, args[0]);
-  if (!real) { sfx('err'); return printLine("Fichier introuvable.", "c-red"); }
-  cur.children[args[1]] = cur.children[real];
+  const srcName = args[0].replace(/^"|"$/g, '');
+  const dstName = args[1].replace(/^"|"$/g, '');
+  const real = findKeyCI(cur, srcName);
+  if (!real) { sfx('err'); recordSectorError(); return printLine("Fichier introuvable.", "c-red"); }
+  if (!isValidWinName(dstName)) { sfx('err'); recordSectorError(); return printLine(`Nom Windows invalide : '${dstName}'.`, "c-red"); }
+
+  const item = cur.children[real];
+  // B06 & B07: Protect system dirs, enemies, bosses, shields, mission
+  if (item.type === 'dir' && PROTECTED_DIRS.has(real.toLowerCase())) {
+    sfx('err'); recordSectorError();
+    return printLine(`Sécurité AuralisOS : impossible de renommer le dossier système '${real}'.`, "c-red");
+  }
+  if (item.type === 'file' && ['enemy', 'boss', 'boss_final', 'shield', 'mission', 'shop_item', 'victory_key'].includes(item.kind)) {
+    sfx('err'); recordSectorError();
+    return printLine(`Sécurité AuralisOS : impossible de renommer '${real}'.`, "c-red");
+  }
+
+  // B03: Identical name or collision check
+  if (real === dstName) {
+    return printLine(`Le nom '${dstName}' est déjà identique (aucune modification).`, "c-yellow");
+  }
+  const existing = findKeyCI(cur, dstName);
+  if (existing && existing !== real) {
+    sfx('err'); recordSectorError();
+    return printLine(`Un fichier ou dossier nommé '${existing}' existe déjà.`, "c-red");
+  }
+
+  cur.children[dstName] = item;
   delete cur.children[real];
   sfx('ok');
-  printLine(`'${real}' renommé en '${args[1]}'.`, "c-green");
+  printLine(`'${real}' renommé en '${dstName}'.`, "c-green");
 
-  if (real === 'Porte_Herse.lock' && args[1].toLowerCase() === 'porte_herse.open') {
-    state.flags.s5_door = true;
-    addTrophy("SERRURIER STELLAIRE (REN)", 150);
-    printLine("CLAC ! La herse de la Salle_Trone est déverrouillée !", "c-yellow");
+  const canon = getCanonPath();
+  if (canon === 'Secteur_05_Citadelle') {
+    state.flags.s5_door = !!findKeyCI(cur, 'Porte_Herse.open');
+    if (real.toLowerCase() === 'porte_herse.lock' && dstName.toLowerCase() === 'porte_herse.open') {
+      addTrophy("SERRURIER STELLAIRE (REN)", 150);
+      printLine("CLAC ! La herse de la Salle_Trone est déverrouillée !", "c-yellow");
+    }
   }
-  if (real === 'Noyau_Kryx.lock' && args[1].toLowerCase() === 'noyau_kryx.open') {
-    state.flags.s10_noyau = true;
-    printLine("⚡ Noyau de Kryx exposé ! Achève Amiral_Kryx.exe maintenant !", "c-yellow c-bold");
+  if (canon === 'Secteur_10_Citadelle_Noire') {
+    state.flags.s10_noyau = !!findKeyCI(cur, 'Noyau_Kryx.open');
+    if (real.toLowerCase() === 'noyau_kryx.lock' && dstName.toLowerCase() === 'noyau_kryx.open') {
+      printLine("⚡ Noyau de Kryx exposé ! Achève Amiral_Kryx.exe maintenant !", "c-yellow c-bold");
+    }
   }
 }
 
 function cmdFind(args) {
-  let countOnly = false;
+  let countOnly = false, ignoreCase = false;
   let filtered = [];
   for (const a of args) {
-    if (a.toLowerCase() === '/c') countOnly = true;
+    const low = a.toLowerCase();
+    if (low === '/c') countOnly = true;
+    else if (low === '/i') ignoreCase = true;
     else filtered.push(a);
   }
-  if (filtered.length < 2) return printLine('Syntaxe : find [/C] "mot" <fichier>');
-  const needle = filtered[0].replace(/^"|"$/g, '').toLowerCase();
-  const cur = getCurrentNode();
-  const real = findKeyCI(cur, filtered[1]);
-  if (!real || cur.children[real].type !== 'file') { sfx('err'); return printLine("Fichier introuvable.", "c-red"); }
+  if (filtered.length < 2) return printLine('Syntaxe : find [/C] [/I] "mot" <fichier>');
+  const rawNeedle = filtered[0].replace(/^"|"$/g, '');
+  const needle = ignoreCase ? rawNeedle.toLowerCase() : rawNeedle;
+  const resolved = resolvePath(filtered[1].replace(/^"|"$/g, ''));
+  if (!resolved || !resolved.length) { sfx('err'); recordSectorError(); return printLine("Fichier introuvable.", "c-red"); }
+  const item = getCurrentNode(resolved);
+  const real = resolved[resolved.length - 1];
+  if (!item || item.type !== 'file') { sfx('err'); recordSectorError(); return printLine("Fichier introuvable.", "c-red"); }
 
-  const lines = cur.children[real].content.split('\n').filter(l => l.toLowerCase().includes(needle));
+  const lines = item.content.split('\n').filter(l => (ignoreCase ? l.toLowerCase() : l).includes(needle));
   printLine(`\n---------- ${real.toUpperCase()}`, "c-cyan");
   if (countOnly) {
     printLine(`Nombre de lignes correspondantes : ${lines.length}`, "c-yellow c-bold");
     addTrophy("ANALYSTE DE LOGS (FIND /C)", 150);
   } else {
-    if (!lines.length) printLine("(Aucune correspondance)");
+    if (!lines.length) printLine("(Aucune correspondance — astuce : find est sensible à la casse, ajoute /I pour l'ignorer)");
     else lines.forEach(l => printLine(l, "c-yellow"));
   }
+}
+
+function canEchoWriteFile(curDir, fname) {
+  if (!isValidWinName(fname)) {
+    sfx('err'); recordSectorError();
+    printLine(`Nom de fichier Windows invalide : '${fname}'.`, "c-red");
+    return false;
+  }
+  const existing = findKeyCI(curDir, fname);
+  if (existing) {
+    const node = curDir.children[existing];
+    if (node.type === 'dir') {
+      sfx('err'); recordSectorError();
+      printLine(`Impossible d'écraser le dossier '${existing}'.`, "c-red");
+      return false;
+    }
+    const low = existing.toLowerCase();
+    const writableQuestFiles = new Set(['code.key', 'reacteur.cfg', 'capteur.pad']);
+    if (!writableQuestFiles.has(low) && !node.userCreated) {
+      sfx('err'); recordSectorError();
+      printLine(`Sécurité AuralisOS : impossible d'écraser le fichier système '${existing}'.`, "c-red");
+      return false;
+    }
+  }
+  return true;
 }
 
 function handleEcho(raw) {
@@ -3825,14 +4404,16 @@ function handleEcho(raw) {
   const emptyMatch = raw.match(/^echo\.\s*>\s*(\S+)$/i);
 
   const cur = getCurrentNode();
-  const here = state.path[state.path.length - 1] || 'Hub';
+  const canon = getCanonPath();
 
   if (emptyMatch) {
-    const fname = emptyMatch[1];
+    const fname = emptyMatch[1].replace(/^"|"$/g, '').replace(/^\.\\/, '');
+    if (!canEchoWriteFile(cur, fname)) return;
     cur.children[fname] = f("", { size: 0 });
+    cur.children[fname].userCreated = true;
     sfx('ok');
     printLine(`Fichier vide '${fname}' créé.`, "c-green");
-    if (here === 'Sas_Pression' && fname.toLowerCase() === 'capteur.pad') {
+    if (canon === 'Secteur_05_Citadelle\\Sas_Pression' && fname.toLowerCase() === 'capteur.pad') {
       state.flags.s5_pad = true;
       addTrophy("CAPTEUR VIDE (ECHO.)", 150);
       printLine("BIP ! Les lasers de la Citadelle sont désactivés !", "c-yellow");
@@ -3841,51 +4422,54 @@ function handleEcho(raw) {
   }
   if (appendMatch) {
     const txt = appendMatch[1].replace(/^"|"$/g,'').trim();
-    const fname = appendMatch[2];
+    const fname = appendMatch[2].replace(/^"|"$/g, '').replace(/^\.\\/, '');
+    if (!canEchoWriteFile(cur, fname)) return;
     const real = findKeyCI(cur, fname) || fname;
     if (cur.children[real]) cur.children[real].content += "\n" + txt;
-    else cur.children[real] = f(txt);
+    else { cur.children[real] = f(txt); cur.children[real].userCreated = true; }
     sfx('ok');
     printLine(`Ligne ajoutée dans '${real}'.`, "c-green");
-    checkSector9Sabotage(cur, here, real);
+    checkSector9Sabotage(cur, canon, real);
     return;
   }
   if (writeMatch) {
     const txt = writeMatch[1].replace(/^"|"$/g,'').trim();
-    const fname = writeMatch[2];
+    const fname = writeMatch[2].replace(/^"|"$/g, '').replace(/^\.\\/, '');
+    if (!canEchoWriteFile(cur, fname)) return;
     cur.children[fname] = f(txt);
+    cur.children[fname].userCreated = true;
     sfx('ok');
     printLine(`Fichier '${fname}' écrit.`, "c-green");
-    checkCodeKeyUnlock(here, fname, txt);
-    checkSector9Sabotage(cur, here, fname);
+    checkCodeKeyUnlock(canon, fname, txt);
+    checkSector9Sabotage(cur, canon, fname);
     return;
   }
   printLine(raw.replace(/^echo\.?\s*/i, ''));
 }
 
-function checkCodeKeyUnlock(here, fname, txt) {
+function checkCodeKeyUnlock(canon, fname, txt) {
   if (fname.toLowerCase() !== 'code.key') return;
   const code = txt.trim().toUpperCase();
 
-  if (here === 'Salle_Coffre') {
+  if (canon === 'Secteur_07_Station_Fantome\\Salle_Coffre') {
     if (code === _D(SEC.CODE_S7)) {
       if (state.flags.s7_chest) return printLine("Le coffre est déjà ouvert !", "c-yellow");
       state.flags.s7_chest = true;
       state.flags.s8 = true;
-      state.inventory.push('Bouclier_Stellaire.sys');
-      state.fs.children['Secteur_08_Glaciers'] = createSector8();
+      if (!state.inventory.includes('Bouclier_Stellaire.sys')) state.inventory.push('Bouclier_Stellaire.sys');
+      if (!state.fs.children['Secteur_08_Glaciers']) state.fs.children['Secteur_08_Glaciers'] = createSector8();
       state.score += 300; sfx('win');
       unlockCard('s7', isSectorPerfect('s7'));
       printLine("✨ CODE ACCEPTÉ ! Le coffre s'ouvre : tu obtiens 'Bouclier_Stellaire.sys' !", "c-yellow c-bold");
       printDialog("BOT-7", "Coordonnées reçues : 'Secteur_08_Glaciers' est débloqué à la racine !");
     } else {
-      sfx('err');
+      sfx('err'); recordSectorError();
       printLine("CODE INCORRECT dans 'code.key' ! Vérifie tes 3 parties (PARTIE1-PARTIE2-NOMBRE).", "c-red");
     }
     return;
   }
 
-  if (here === 'Salle_Chronos') {
+  if (canon === 'Secteur_08_Glaciers\\Salle_Chronos') {
     if (code === _D(SEC.CODE_S8_DATE)) {
       if (state.flags.s8_chronos) return printLine("Sceau temporel déjà brisé !", "c-yellow");
       state.flags.s8_chronos = true;
@@ -3893,13 +4477,13 @@ function checkCodeKeyUnlock(here, fname, txt) {
       printLine("✨ CODE ACCEPTÉ ! Sceau temporel brisé !", "c-yellow c-bold");
       checkSector8Unlock();
     } else {
-      sfx('err');
+      sfx('err'); recordSectorError();
       printLine("MOT DE PASSE INCORRECT dans 'code.key' ! Relis l'indice du Bunker du Secteur 1.", "c-red");
     }
     return;
   }
 
-  if (here === 'Voie_Astrale') {
+  if (canon === 'Voie_Astrale') {
     if (code === _D(SEC.STAR_CODE)) {
       state.flags.astral_won = true;
       addTrophy("LÉGENDE DE LA VOIE ASTRALE ★", 500);
@@ -3907,18 +4491,18 @@ function checkCodeKeyUnlock(here, fname, txt) {
       sfx('win');
       printDialog("BOT-7", "INCROYABLE ! Tu as percé le secret ultime de la Galaxie Auralis !");
     } else {
-      sfx('err');
+      sfx('err'); recordSectorError();
       printLine("CODE INCORRECT dans 'code.key' ! Cherche la note cachée dans l'Abysse du Secteur 6.", "c-red");
     }
     return;
   }
 
-  if (here === 'Chambre_Forte') {
+  if (canon === 'Chambre_Forte') {
     if (code === _D(SEC.TRESOR_CODE)) {
       if (state.flags.tresor_open) return printLine("La Salle_Tresor est déjà ouverte ! Entre dedans avec 'cd Salle_Tresor'.", "c-yellow");
       state.flags.tresor_open = true;
       const curDir = getCurrentNode();
-      curDir.children['Salle_Tresor'] = createSalleTresor();
+      if (!curDir.children['Salle_Tresor']) curDir.children['Salle_Tresor'] = createSalleTresor();
       const isEarly = !state.flags.act2;
       unlockCard('c_tresor', isEarly);
       addTrophy(isEarly ? "GÉNIE PRÉCOCE DU TRÉSOR ★" : "DÉTECTIVE DES OFFICIERS", isEarly ? 400 : 200);
@@ -3936,30 +4520,33 @@ function checkCodeKeyUnlock(here, fname, txt) {
   }
 }
 
-function checkSector9Sabotage(cur, here, fname) {
-  if (here !== 'Salle_Machines' || fname.toLowerCase() !== 'reacteur.cfg') return;
+function checkSector9Sabotage(cur, canon, fname) {
+  if (canon !== 'Secteur_09_Flotte\\Salle_Machines' || fname.toLowerCase() !== 'reacteur.cfg') return;
   const lines = cur.children[fname].content.split('\n').map(x => x.trim().toUpperCase()).filter(Boolean);
-  if (lines.length >= 2 && lines[0] === _D(SEC.S9_LINE1) && lines[1] === _D(SEC.S9_LINE2)) {
+  if (lines.length === 2 && lines[0] === _D(SEC.S9_LINE1) && lines[1] === _D(SEC.S9_LINE2)) {
     unlockCard('s9', isSectorPerfect('s9'));
-  }
-  if (lines.length >= 2 && lines[0] === _D(SEC.S9_LINE1) && lines[1] === _D(SEC.S9_LINE2) && !state.flags.s10) {
-    state.flags.s10 = true;
-    state.fs.children['Secteur_10_Citadelle_Noire'] = createSector10();
-    addTrophy("SABOTEUR PRO (ECHO >>)", 200);
-    sfx('boom');
-    printDialog("BOT-7", "RÉACTEUR DE LA FLOTTE SABOTÉ ! La route vers 'Secteur_10_Citadelle_Noire' est ouverte à la racine !");
+    if (!state.flags.s10) {
+      state.flags.s10 = true;
+      if (!state.fs.children['Secteur_10_Citadelle_Noire']) state.fs.children['Secteur_10_Citadelle_Noire'] = createSector10();
+      addTrophy("SABOTEUR PRO (ECHO >>)", 200);
+      sfx('boom');
+      printDialog("BOT-7", "RÉACTEUR DE LA FLOTTE SABOTÉ ! La route vers 'Secteur_10_Citadelle_Noire' est ouverte à la racine !");
+    }
   }
 }
 
 function checkSector8Unlock() {
   if (state.flags.s8_chronos && state.inventory.includes(_D(SEC.KEY_S8_SIZE))) {
     const p8 = isSectorPerfect('s8');
-    unlockCard('s8', p8); unlockCard('c_tri', p8);
-  }
-  if (state.flags.s8_chronos && state.inventory.includes(_D(SEC.KEY_S8_SIZE)) && !state.flags.s9) {
-    state.flags.s9 = true;
-    state.fs.children['Secteur_09_Flotte'] = createSector9();
-    printDialog("PILOTE VEGA", "Les deux épreuves des Pics Glacés sont validées ! Cap sur 'Secteur_09_Flotte' !");
+    unlockCard('s8', p8);
+    if (state.flags.s8_chronos_sorted && state.flags.s8_gravite_sorted) {
+      unlockCard('c_tri', p8);
+    }
+    if (!state.flags.s9) {
+      state.flags.s9 = true;
+      if (!state.fs.children['Secteur_09_Flotte']) state.fs.children['Secteur_09_Flotte'] = createSector9();
+      printDialog("PILOTE VEGA", "Les deux épreuves des Pics Glacés sont validées ! Cap sur 'Secteur_09_Flotte' !");
+    }
   }
 }
 
@@ -3991,7 +4578,7 @@ function cmdColor(args) {
 // 8B. CONFIGURATION GOOGLE DRIVE PROF & TEST FORMATIF (/20)
 // ============================================================================
 // Colle ici l'URL de ton Google Apps Script (voir SCRIPT_GOOGLE_DRIVE.txt) :
-const DRIVE_WEBHOOK_URL = "";
+const DRIVE_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbw9qlNolHzxjPdaacTKjpwhNkywIghS3Z3KjvCXSkh0RyTEAFCxujo0hhA1Rii-PgLagQ/exec";
 
 const QUIZ_QUESTIONS = [
   { id:1,  type:'mcq', q:"Quelle commande affiche les fichiers et dossiers CACHÉS du répertoire courant ?",
@@ -4014,27 +4601,27 @@ const QUIZ_QUESTIONS = [
     opts:["Parce que le dossier n'est pas vide", "Parce que rmdir ne supprime que des fichiers", "Parce qu'il faut utiliser del", "Parce que le nom est trop court"], ans:0 },
   { id:10, type:'mcq', q:"Que fait la redirection '>>' dans 'echo Bonjour >> notes.txt' ?",
     opts:["Elle écrase tout le fichier", "Elle supprime le fichier", "Elle AJOUTE une ligne à la fin du fichier existant", "Elle crée un dossier"], ans:2 },
-  { id:11, type:'mcq', q:"Que crée la commande 'echo. > vide.txt' ?",
-    opts:["Un dossier vide", "Un fichier texte vide", "Une erreur de syntaxe", "Une copie de vide.txt"], ans:1 },
+  { id:11, type:'mcq', q:"Que crée la commande 'echo. > vide.txt' dans AuralisOS (en vrai CMD, un fichier avec une ligne vide) ?",
+    opts:["Un dossier vide", "Un fichier texte vide / ligne vide", "Une erreur de syntaxe", "Une copie de vide.txt"], ans:1 },
   { id:12, type:'mcq', q:"Que fait l'option '/C' dans 'find /C \"KRYX\" journal.log' ?",
     opts:["Copie les lignes trouvées", "Compte combien de lignes contiennent le mot KRYX", "Colorie le mot KRYX", "Supprime les lignes contenant KRYX"], ans:1 },
   { id:13, type:'mcq', q:"Quelle commande nettoie complètement l'écran du terminal ?",
     opts:["clear", "clean", "cls", "del screen"], ans:2 },
   { id:14, type:'mcq', q:"Quelle commande affiche l'arborescence visuelle des dossiers ?",
     opts:["tree", "map", "dir /T", "list"], ans:0 },
-  // 6 Practical typed commands
+  // 6 Practical typed commands (accepts quotes, .\, trailing \)
   { id:15, type:'text', q:"[PRATIQUE] Écris la commande pour créer un nouveau dossier nommé 'Abri' :",
-    check: v => /^(mkdir|md)\s+abri$/i.test(v), sol:"mkdir Abri" },
+    check: v => /^(mkdir|md)\s+"?(\.\\)?abri\\?"?$/i.test(v), sol:"mkdir Abri" },
   { id:16, type:'text', q:"[PRATIQUE] Écris la commande pour renommer 'porte.lock' en 'porte.open' :",
-    check: v => /^(ren|rename)\s+porte\.lock\s+porte\.open$/i.test(v), sol:"ren porte.lock porte.open" },
+    check: v => /^(ren|rename)\s+"?(\.\\)?porte\.lock"?\s+"?porte\.open"?$/i.test(v), sol:"ren porte.lock porte.open" },
   { id:17, type:'text', q:"[PRATIQUE] Écris la commande utilisant le joker * pour supprimer tous les fichiers 'Sonde_01.exe', 'Sonde_02.exe', etc. d'un seul coup :",
-    check: v => /^del\s+sonde_\*\.exe$/i.test(v) || /^del\s+sonde\*\.exe$/i.test(v), sol:"del Sonde_*.exe" },
+    check: v => /^del\s+"?(\.\\)?sonde_?\*\.exe"?$/i.test(v), sol:"del Sonde_*.exe" },
   { id:18, type:'text', q:"[PRATIQUE] Écris la commande pour copier le fichier 'pile.sys' dans le dossier 'Generateur' :",
-    check: v => /^copy\s+pile\.sys\s+generateur$/i.test(v), sol:"copy pile.sys Generateur" },
+    check: v => /^copy\s+"?(\.\\)?pile\.sys"?\s+"?(\.\\)?generateur\\?"?$/i.test(v), sol:"copy pile.sys Generateur" },
   { id:19, type:'text', q:"[PRATIQUE] Écris la commande pour déplacer le fichier 'statue.obj' dans le dossier 'Socle' :",
-    check: v => /^move\s+statue\.obj\s+socle$/i.test(v), sol:"move statue.obj Socle" },
+    check: v => /^move\s+"?(\.\\)?statue\.obj"?\s+"?(\.\\)?socle\\?"?$/i.test(v), sol:"move statue.obj Socle" },
   { id:20, type:'text', q:"[PRATIQUE] Écris la commande pour écrire le mot 'AURORA' dans un fichier nommé 'code.key' :",
-    check: v => /^echo\s+"?aurora"?\s*>\s*code\.key$/i.test(v), sol:"echo AURORA > code.key" }
+    check: v => /^echo\s+"?aurora"?\s*>\s*"?(\.\\)?code\.key"?$/i.test(v), sol:"echo AURORA > code.key" }
 ];
 
 function openQuizModal() {
@@ -4105,10 +4692,11 @@ function generateStandaloneDiplomaHTML() {
   const ownedCards = Object.keys(state.cards || {}).length;
   const shinyCards = Object.values(state.cards || {}).filter(c => c.shiny).length;
   const noteTxt = state.testScore !== undefined ? `${state.testScore} / 20` : "Non passé";
-  const certCode = document.getElementById('diploma-cert').textContent;
-  const titleTxt = document.getElementById('diploma-title').textContent;
+  const certCode = escapeHTML(document.getElementById('diploma-cert').textContent);
+  const titleTxt = escapeHTML(document.getElementById('diploma-title').textContent);
+  const fullName = escapeHTML(`${state.fname} ${state.lname}`);
   const cardsHTML = buildDiplomaCardsHTML();
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Diplôme ASTRO CMD — ${state.fname} ${state.lname}</title>
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Diplôme ASTRO CMD — ${fullName}</title>
 <style>
   @page { size: landscape; margin: 10mm; }
   body { font-family: Consolas, monospace; background: #0b152a; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -4125,9 +4713,9 @@ function generateStandaloneDiplomaHTML() {
   <div style="display:flex;justify-content:center;gap:14px;">${makeSVG(SPRITES.cosmo, 58)}${makeSVG(SPRITES.lyra, 58)}</div>
   <p style="letter-spacing:3px;color:#94a3b8;font-size:0.78rem;">ACADÉMIE SPATIALE AURALIS — CERTIFICATION AURALISOS</p>
   <h1>${titleTxt}</h1>
-  <div class="name">${state.fname} ${state.lname}</div>
-  <div class="note">NOTE TEST FORMATIF CMD : ${noteTxt}</div>
-  <p style="font-size:0.84rem;color:#cbd5e1;">Score : ${state.score} pts | Cristaux : ${state.crystals.length}/30 | Cartes : ${ownedCards}/${CARDS_CATALOG.length} (★ ${shinyCards} Shiny)</p>
+  <div class="name">${fullName}</div>
+  <div class="note">NOTE TEST FORMATIF CMD : ${escapeHTML(noteTxt)}</div>
+  <p style="font-size:0.84rem;color:#cbd5e1;">Score : ${Number(state.score)||0} pts | Cristaux : ${state.crystals.length}/30 | Cartes : ${ownedCards}/${CARDS_CATALOG.length} (★ ${shinyCards} Shiny)</p>
   <div class="grid">${cardsHTML}</div>
   <div class="code">${certCode}</div>
 </div></body></html>`;
@@ -4136,20 +4724,22 @@ function generateStandaloneDiplomaHTML() {
 function downloadDiplomaHTML() {
   const htmlDoc = generateStandaloneDiplomaHTML();
   const blob = new Blob([htmlDoc], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = `Diplome_AstroCMD_${state.lname}_${state.fname}.html`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
   toast("Diplôme téléchargé (.html) !");
 }
 
 function uploadDiplomaToDrive() {
   const statusEl = document.getElementById('diploma-drive-status');
   if (!DRIVE_WEBHOOK_URL) {
-    statusEl.textContent = "💡 Astuce : utilise 'Imprimer / PDF' ou 'Télécharger (.html)' pour remettre ton diplôme.";
+    statusEl.textContent = "💡 Envoi Drive non configuré : utilise 'Imprimer / PDF' ou 'Télécharger (.html)'.";
     return;
   }
-  statusEl.textContent = "☁️ Envoi automatique du diplôme vers le Google Drive du professeur...";
+  statusEl.textContent = "☁️ Envoi en cours vers le Google Drive du professeur...";
   const ownedCards = Object.keys(state.cards || {}).length;
   const shinyCards = Object.values(state.cards || {}).filter(c => c.shiny).length;
   const payload = {
@@ -4169,7 +4759,7 @@ function uploadDiplomaToDrive() {
     headers: { 'Content-Type': 'text/plain' },
     body: JSON.stringify(payload)
   }).then(() => {
-    statusEl.innerHTML = `<span style="color:#4ade80">✅ Diplôme envoyé automatiquement sur le Google Drive du professeur !</span>`;
+    statusEl.innerHTML = `<span style="color:#4ade80">📨 Requête d'envoi transmise (mode no-cors : garde une copie '.html' par sécurité).</span>`;
   }).catch(() => {
     statusEl.innerHTML = `<span style="color:#f87171">⚠️ Envoi Drive bloqué par le réseau : clique sur 'Télécharger (.html)'.</span>`;
   });
@@ -4186,12 +4776,23 @@ function openDiploma() {
     : "DIPLÔME DE COMMANDANT CMD";
   document.getElementById('diploma-student').textContent = `${state.fname} ${state.lname}`;
   document.getElementById('diploma-subtitle').innerHTML =
-    `Note au Test Formatif CMD : <b style="color:#4ade80;font-size:1.1rem;">${noteStr}</b>`;
+    `Note au Test Formatif CMD : <b style="color:#4ade80;font-size:1.1rem;">${escapeHTML(noteStr)}</b>`;
   document.getElementById('diploma-stats').textContent = `Score : ${state.score} pts | Cristaux : ${state.crystals.length}/30 | Cartes : ${ownedCards}/${CARDS_CATALOG.length} (★ ${shinyCards} Shiny) | Commandes : ${state.moves}`;
   document.getElementById('diploma-cards').innerHTML = buildDiplomaCardsHTML();
   document.getElementById('diploma-cert').textContent = `CODE PROF : ${certCode}`;
   document.getElementById('diploma-modal').style.display = 'flex';
-  uploadDiplomaToDrive();
+  // Automatic Drive upload once per unique progress snapshot (avoids duplicate spam on reopen)
+  const snapKey = `${state.score}_${state.testScore ?? 'X'}_${ownedCards}_${shinyCards}`;
+  if (DRIVE_WEBHOOK_URL && state._lastDriveSnap !== snapKey) {
+    state._lastDriveSnap = snapKey;
+    saveState();
+    uploadDiplomaToDrive();
+  } else {
+    const statusEl = document.getElementById('diploma-drive-status');
+    statusEl.innerHTML = DRIVE_WEBHOOK_URL
+      ? `<span style="color:#4ade80">✅ Diplôme déjà transmis pour ce score.</span> <button class="btn-sec" style="margin-left:6px;" onclick="uploadDiplomaToDrive()">Renvoyer</button>`
+      : `💡 Astuce : utilise 'Imprimer / PDF' ou 'Télécharger (.html)' pour remettre ton diplôme.`;
+  }
 }
 
 function triggerVictory() {
