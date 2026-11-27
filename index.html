@@ -499,7 +499,7 @@
     <!-- Terminal -->
     <div class="terminal-wrap">
       <div class="term-titlebar">
-        <span>Terminal AuralisOS v22 — C:\Galaxie_Auralis</span>
+        <span>Terminal AuralisOS v23 — C:\Galaxie_Auralis</span>
         <span style="color:var(--muted)">Tab : compléter | ↑↓ : historique | help : manuel</span>
       </div>
       <div class="scene-banner" id="scene-banner">
@@ -2588,8 +2588,7 @@ function createInitialFS() {
         , { hidden: true }),
         "Cristal_01.sys": f("Cristal Stellaire caché dans la cabine !", { kind:'crystal', hidden:true, starId:'S0_1' }),
         "Chaussette_Seule.txt": f("Une chaussette d'astronaute. L'autre est probablement dans une autre galaxie.", { size: 88 }),
-        "Poster_Fusee.txt": f("Un magnifique poster de la fusée Auralis-IV. Légèrement déchiré dans un coin.", { size: 310 }),
-        "Rapport_Officier_1.txt": f("[LOGIGRAMME 1/5]\nKryx porte du ROUGE et n'est ni au Radar ni au Reacteur.", { size: 180 })
+        "Poster_Fusee.txt": f("Un magnifique poster de la fusée Auralis-IV. Légèrement déchiré dans un coin.", { size: 310 })
       })
     }),
     "Secteur_01_Orbite": d({
@@ -2609,8 +2608,7 @@ function createInitialFS() {
         "Credits_Orbite.txt": f("Tu récupères 40 crédits spatiaux !", { kind:'coin', size:128 }),
         "Tournevis_Laser.txt": f("Piles non fournies. Ne tourne rien du tout pour l'instant.", { size: 134 }),
         "Cle_Plasma.sys": f("CLE_PLASMA", { kind:'item', hidden:true, size:512 }),
-        "Cristal_03.sys": f("Cristal camouflé !", { kind:'crystal', hidden:true, starId:'S1_2' }),
-        "Rapport_Officier_2.txt": f("[LOGIGRAMME 2/5]\nLe code de l'officier en VERT est le TRIPLE du code de Zorg.", { hidden:true, size: 185 })
+        "Cristal_03.sys": f("Cristal camouflé !", { kind:'crystal', hidden:true, starId:'S1_2' })
       }),
       "Bunker_Scelle": d({
         "Note_Bunker.txt": f("Ce couloir est obstrué par un dossier 'Mur_Debris'. Vide-le puis démolis-le (regarde 'help rmdir')."),
@@ -2629,11 +2627,10 @@ function createInitialFS() {
         "Le canyon est infranchissable ! Le pont a été détruit.\n" +
         "Crée ici un nouveau dossier nommé exactement 'Passerelle', puis entre dedans pour traverser vers le Secteur 3."
       ),
-      "Caillou_Banal.tmp": f("Un caillou tout à fait ordinaire. Rien à voir avec le gros caillou de la mine.", { kind:'trash', size: 92 }),
+      "Caillou_Banale.tmp": f("Un caillou tout à fait ordinaire. Rien à voir avec le gros caillou de la mine.", { kind:'trash', size: 92 }),
       "Panneau_Chute.txt": f("ATTENTION : Chutes d'astéroïdes. Port du casque recommandé (heureusement tu en as un).", { size: 184 }),
       "Mine_Asteroide": d({
         "Pioche_Cassee.txt": f("Le manche est en deux morceaux. Le mineur a abandonné et est parti ouvrir une pizzeria sur Saturne.", { size: 210 }),
-        "Rapport_Officier_3.txt": f("[LOGIGRAMME 3/5]\nNova est Pilote et porte du BLEU.", { size: 165 }),
         "Note_Mineur.txt": f(
           "Un 'Mur_Briques' bloque le fond de la mine.\n" +
           "Vide ce dossier de son rocher, puis détruis le dossier vide pour révéler ce qu'il cache !"
@@ -2663,8 +2660,7 @@ function createSector3() {
       "Monolithe.obj": f("Statue antique très lourde.", { kind:'part', size:4096 }),
       "Socle": d({}),
       "Hieroglyphe_Louche.txt": f("Traduction approximative : 'N'oubliez pas d'éteindre la lumière en sortant de la pyramide.'", { size: 224 }),
-      "Cristal_06.sys": f("Cristal des dunes !", { kind:'crystal', hidden:true, starId:'S3_1' }),
-      "Rapport_Officier_4.txt": f("[LOGIGRAMME 4/5]\nL'officier au Reacteur a un code PAIR, et la somme des codes de Kryx et de Nova vaut 11.", { hidden:true, size: 210 })
+      "Cristal_06.sys": f("Cristal des dunes !", { kind:'crystal', hidden:true, starId:'S3_1' })
     }),
     "Oasis_Secrete": d({
       "Cristal_07.sys": f("Cristal de l'oasis !", { kind:'crystal', starId:'S3_2' }),
@@ -2696,8 +2692,7 @@ function createSector4() {
       }),
       "Sentier_Ouest": d({
         "Cristal_09.sys": f("Cristal caché !", { kind:'crystal', hidden:true, starId:'S4_2' }),
-        "Feuille_Morte.tmp": f("Une feuille extraterrestre violette. Elle fait 'crouic' quand on marche dessus.", { kind:'trash', size: 78 }),
-        "Rapport_Officier_5.txt": f("[LOGIGRAMME 5/5]\nZorg s'occupe du Radar, et le code de Kryx est IMPAIR.", { size: 175 })
+        "Feuille_Morte.tmp": f("Une feuille extraterrestre violette. Elle fait 'crouic' quand on marche dessus.", { kind:'trash', size: 78 })
       })
     }),
     "Clairiere_Sud": d({
@@ -2874,7 +2869,7 @@ function createSalleTresor() {
   return d({
     "Plaque_Or.txt": f(
       "=== SALLE DU TRÉSOR D'AURALIS ===\n" +
-      "Bravo fin stratège ! Tu as déduit l'identité de l'Officier du Réacteur (Vex, Vert, 6) !\n" +
+      "Bravo fin stratège ! Tu as résolu le Logigramme des 4 Officiers et percé le code secret !\n" +
       "Sers-toi avec 'move <objet> ..\\..\\Sac' (ou '\\Sac') pour ramasser tous les coffres, reliques et cristaux (pense aussi à dir /AH !)."
     ),
     "Coffre_Credits_1.txt": f("JACKPOT ! Tu empoches 100 crédits spatiaux !", { kind:'coin_big', amount:100, size:320 }),
@@ -2886,6 +2881,127 @@ function createSalleTresor() {
     "Cristal_Tresor_2.sys": f("Cristal secret du Trésor !", { kind:'crystal', hidden:true, starId:'TR_2' }),
     "Canard_Spatial.tmp":   f("Un canard en plastique doré qui fait 'coin-coin' dans le vide spatial. Le vrai trésor de la galaxie.", { kind:'trash', size: 99 })
   });
+}
+
+// ============================================================================
+// 5A-BIS. PROCEDURAL LOGIGRAMME GENERATOR (CHAMBRE FORTE ALÉATOIRE PAR PARTIE)
+// ============================================================================
+const VAULT_LOCATIONS_POOL = [
+  { path: ['Station_Auralis'], hidden: false },
+  { path: ['Station_Auralis', 'Cabine_Cosmo'], hidden: false },
+  { path: ['Secteur_01_Orbite'], hidden: false },
+  { path: ['Secteur_01_Orbite', 'Sas_Technique'], hidden: true },
+  { path: ['Secteur_01_Orbite', 'Bunker_Scelle'], hidden: false },
+  { path: ['Secteur_02_Canyon'], hidden: false },
+  { path: ['Secteur_02_Canyon', 'Mine_Asteroide'], hidden: false },
+  { path: ['Secteur_03_Dunes', 'Salle_Statue'], hidden: true },
+  { path: ['Secteur_03_Dunes', 'Oasis_Secrete'], hidden: false },
+  { path: ['Secteur_04_Foret', 'Secteur_Nord', 'Brume_Est'], hidden: false },
+  { path: ['Secteur_04_Foret', 'Secteur_Nord', 'Sentier_Ouest'], hidden: false }
+];
+
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateVaultPuzzle() {
+  const officers = shuffleArr(['Vex', 'Kryx', 'Nova', 'Zorg', 'Orka', 'Tark']).slice(0, 4);
+  const colors = shuffleArr(['ROUGE', 'BLEU', 'VERT', 'JAUNE', 'CYAN', 'OR']).slice(0, 4);
+  const posts = shuffleArr(['Reacteur', 'Radar', 'Bouclier', 'Pilote']);
+  // Each template: [v0 (target, even, = mult*v3), v1 (odd), v2, v3, mult]
+  const codeTemplates = [
+    [6, 3, 8, 2, 3],
+    [8, 3, 7, 4, 2],
+    [6, 5, 4, 2, 3],
+    [8, 5, 9, 4, 2],
+    [6, 7, 4, 3, 2],
+    [8, 7, 5, 2, 4],
+    [12, 5, 7, 4, 3],
+    [10, 3, 9, 5, 2]
+  ];
+  const tpl = codeTemplates[Math.floor(Math.random() * codeTemplates.length)];
+  const [v0, v1, v2, v3, mult] = tpl;
+  const [o0, o1, o2, o3] = officers;
+  const [c0, c1, c2, c3] = colors;
+  const [p0, p1, p2, p3] = posts;
+
+  const multWord = mult === 2 ? 'le DOUBLE' : (mult === 3 ? 'le TRIPLE' : 'le QUADRUPLE');
+  const clues = [
+    `[LOGIGRAMME 1/5]\n${o1} porte du ${c1} et n'est ni au poste ${p3} ni au poste ${p0}.`,
+    `[LOGIGRAMME 2/5]\nLe code de l'officier en ${c0} est ${multWord} du code de ${o3}.`,
+    `[LOGIGRAMME 3/5]\n${o2} s'occupe du poste ${p2} et porte du ${c2}.`,
+    `[LOGIGRAMME 4/5]\nL'officier au poste ${p0} a un code PAIR, et la somme des codes de ${o1} et de ${o2} vaut ${v1 + v2}.`,
+    `[LOGIGRAMME 5/5]\n${o3} s'occupe du poste ${p3}, et le code de ${o1} est IMPAIR.`
+  ];
+
+  // Pick 5 distinct random folders across Act I (Station_Auralis -> Secteur 4)
+  const locs = shuffleArr(VAULT_LOCATIONS_POOL).slice(0, 5);
+  const codesSorted = [v0, v1, v2, v3].sort((a, b) => a - b);
+
+  return {
+    officers: shuffleArr(officers),
+    colors: shuffleArr(colors),
+    posts: shuffleArr(posts),
+    codes: codesSorted,
+    targetPost: p0,
+    solutionCode: `${o0}-${c0}-${v0}`.toUpperCase(),
+    solutionLabel: `${o0}, ${c0}, ${v0}`,
+    clues,
+    locations: locs
+  };
+}
+
+function getVaultEnigmaText(vp) {
+  if (!vp) {
+    return (
+      "=== CHAMBRE FORTE DES 4 OFFICIERS ===\n" +
+      "Derrière ce sas se cache la SALLE DU TRÉSOR de la Galaxie Auralis !\n" +
+      "Pour l'ouvrir, résous le Logigramme des 4 Officiers grâce aux 5 rapports éparpillés\n" +
+      "entre Station_Auralis et le Secteur 4 (pense à utiliser ton panneau NOTES !).\n\n" +
+      "  • 4 Officiers : Vex, Kryx, Nova, Zorg\n" +
+      "  • 4 Couleurs  : ROUGE, BLEU, VERT, JAUNE\n" +
+      "  • 4 Postes    : Reacteur, Radar, Bouclier, Pilote\n" +
+      "  • 4 Codes     : 2, 3, 6, 8\n\n" +
+      "OBJECTIF : Trouve qui s'occupe du RÉACTEUR, sa COULEUR et son CODE,\n" +
+      "puis écris la réponse au format NOM-COULEUR-CODE dans 'code.key' avec 'echo'."
+    );
+  }
+  return (
+    "=== CHAMBRE FORTE DES 4 OFFICIERS (ÉNIGME ALÉATOIRE) ===\n" +
+    "Derrière ce sas se cache la SALLE DU TRÉSOR de la Galaxie Auralis !\n" +
+    "Les 5 fichiers 'Rapport_Officier_X.txt' ont été cachés à des endroits ALÉATOIRES\n" +
+    "entre Station_Auralis et le Secteur 4 (pense à dir /S, dir /AH et ton panneau NOTES !).\n\n" +
+    `  • 4 Officiers : ${vp.officers.join(', ')}\n` +
+    `  • 4 Couleurs  : ${vp.colors.join(', ')}\n` +
+    `  • 4 Postes    : ${vp.posts.join(', ')}\n` +
+    `  • 4 Codes     : ${vp.codes.join(', ')}\n\n` +
+    `OBJECTIF : Trouve qui s'occupe du poste ${vp.targetPost.toUpperCase()}, sa COULEUR et son CODE,\n` +
+    "puis écris la réponse au format NOM-COULEUR-CODE dans 'code.key' avec 'echo'.\n" +
+    "(Ex: echo TOTO-BLEU-9 > code.key)\n\n" +
+    "★ BONUS SHINY : Ouvre cette chambre TÔT dans l'aventure (avant de vaincre Kryx au Secteur 5)\n" +
+    "  pour obtenir la carte 'Salle du Trésor' en Édition SHINY ! Trop tard = version normale."
+  );
+}
+
+function injectVaultCluesForRoot(rootFs, vp, sectorFilter = null) {
+  if (!vp || !vp.locations) return;
+  for (let i = 0; i < vp.clues.length; i++) {
+    const loc = vp.locations[i];
+    if (sectorFilter && loc.path[0] !== sectorFilter) continue;
+    let node = rootFs;
+    for (const seg of loc.path) {
+      if (!node || !node.children || !node.children[seg]) { node = null; break; }
+      node = node.children[seg];
+    }
+    if (node && node.children) {
+      node.children[`Rapport_Officier_${i + 1}.txt`] = f(vp.clues[i], { hidden: !!loc.hidden, size: 185 });
+    }
+  }
 }
 
 // ============================================================================
@@ -3052,6 +3168,10 @@ let cmdHistory = [], histIdx = -1;
 let pendingImportData = null;
 
 function makeNewState(fname, lname, passHash) {
+  const vp = generateVaultPuzzle();
+  const fs = createInitialFS();
+  fs.children['Chambre_Forte'].children['Enigme_Officiers.txt'] = f(getVaultEnigmaText(vp), { size: 680 });
+  injectVaultCluesForRoot(fs, vp);
   return {
     saveVersion: 21,
     fname, lname, passHash,
@@ -3077,7 +3197,8 @@ function makeNewState(fname, lname, passHash) {
       s9_sabotage:false,
       s10_shield:false, s10_noyau:false, won:false, astral_won:false, tresor_open:false
     },
-    fs: createInitialFS()
+    vaultPuzzle: vp,
+    fs: fs
   };
 }
 
@@ -3793,7 +3914,7 @@ function cmdCd(args) {
       unlockCard('s2', isSectorPerfect('s2'));
       if (!state.flags.s3) {
         state.flags.s3 = true;
-        if (!state.fs.children['Secteur_03_Dunes']) state.fs.children['Secteur_03_Dunes'] = createSector3();
+        if (!state.fs.children['Secteur_03_Dunes']) { state.fs.children['Secteur_03_Dunes'] = createSector3(); injectVaultCluesForRoot(state.fs, state.vaultPuzzle, 'Secteur_03_Dunes'); }
         printDialog("BOT-7", "Passerelle franchie ! Bienvenue dans le Secteur 3 : les Dunes Solaires.");
       }
       state.path = ['Secteur_03_Dunes'];
@@ -4286,7 +4407,7 @@ function checkSector3Unlock() {
     unlockCard('s3', isSectorPerfect('s3'));
     if (!state.flags.s4) {
       state.flags.s4 = true;
-      if (!state.fs.children['Secteur_04_Foret']) state.fs.children['Secteur_04_Foret'] = createSector4();
+      if (!state.fs.children['Secteur_04_Foret']) { state.fs.children['Secteur_04_Foret'] = createSector4(); injectVaultCluesForRoot(state.fs, state.vaultPuzzle, 'Secteur_04_Foret'); }
       addTrophy("INGÉNIEUR SOLAIRE (COPY)", 150);
       printDialog("BOT-7", "Pyramide activée ! Le portail vers 'Secteur_04_Foret' est ouvert à la racine !");
     }
@@ -4498,7 +4619,8 @@ function checkCodeKeyUnlock(canon, fname, txt) {
   }
 
   if (canon === 'Chambre_Forte') {
-    if (code === _D(SEC.TRESOR_CODE)) {
+    const expectedVaultCode = (state.vaultPuzzle && state.vaultPuzzle.solutionCode) ? state.vaultPuzzle.solutionCode : _D(SEC.TRESOR_CODE);
+    if (code === expectedVaultCode) {
       if (state.flags.tresor_open) return printLine("La Salle_Tresor est déjà ouverte ! Entre dedans avec 'cd Salle_Tresor'.", "c-yellow");
       state.flags.tresor_open = true;
       const curDir = getCurrentNode();
